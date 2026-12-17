@@ -1,0 +1,3870 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="canopy">
+  <title>কাপড়ের দোকানের হিসাবখাতা</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Canopy base + clean card ledger adaptation */
+      --background: #f2f5f1;
+      --surface-container-low: #ffffff;
+      --surface-container: #e8efe9;
+      --surface-container-high: #dbe6dd;
+
+      /* Ink */
+      --on-surface: #1b2820;
+      --on-surface-variant: #4a5a50;
+
+      /* Lines */
+      --outline: #798a7f;
+      --outline-variant: #d3dfd6;
+
+      /* Dark green header & accents */
+      --header-bg: #16482f;
+      --header-bg-deep: #0e3321;
+      --header-surface: rgb(255 255 255 / 0.12);
+      --header-surface-hover: rgb(255 255 255 / 0.2);
+      --header-border: rgb(255 255 255 / 0.18);
+      --on-header: #ffffff;
+      --on-header-muted: #d2e7da;
+
+      --primary: #1c5b3b;
+      --primary-hover: #14472d;
+      --on-primary: #ffffff;
+      --primary-container: #d8efe0;
+      --on-primary-container: #153e28;
+      --secondary: #4e5d52;
+      --tertiary: #8f5822;
+      --tertiary-container: #f5e1c3;
+      --on-tertiary-container: #63390b;
+      --error: #b83230;
+      --error-container: #fce8e8;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1c5b3b;
+      --data-2: #8f5822;
+      --data-3: #b83230;
+      --data-4: #3d6678;
+      --data-context: #b5c0b8;
+
+      /* Semantic */
+      --positive: #196939;
+      --positive-container: #dcf3e4;
+      --warning: #945714;
+      --focus: #1c5b3b;
+
+      /* Fonts */
+      --font-headline: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      --font-body: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      --font-label: 'Hind Siliguri', 'Noto Sans Bengali', 'Geist Mono', monospace;
+      --font-mono: 'Geist Mono', 'Hind Siliguri', monospace;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.5rem, 1.25rem + 1vw, 2.05rem);
+      --headline-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4rem);
+      --subhead-size: clamp(1.025rem, 0.98rem + 0.2vw, 1.15rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.12vw, 1rem);
+      --label-size: 0.8125rem;
+
+      /* Shape */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-full: 9999px;
+
+      /* Effects */
+      --shadow-soft: 0 2px 12px rgb(20 56 37 / 0.06);
+      --shadow-soft-hover: 0 8px 24px rgb(20 56 37 / 0.1);
+      --border-soft: 1px solid var(--outline-variant);
+      --focus-glow: 0 0 0 3px rgb(28 91 59 / 0.2);
+      --backdrop-scrim: rgb(14 35 24 / 0.62);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 200ms;
+      --dur-long: 360ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      letter-spacing: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      letter-spacing: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Header */
+    .app-header {
+      background: linear-gradient(135deg, var(--header-bg-deep) 0%, var(--header-bg) 100%);
+      color: var(--on-header);
+      padding: var(--space-lg) var(--space-md) var(--space-md);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--rounded);
+      background: var(--header-surface);
+      border: 1px solid var(--header-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--on-header);
+    }
+
+    .brand-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--on-header);
+    }
+
+    .brand-sub {
+      margin: var(--space-xs) 0 0;
+      font-size: var(--label-size);
+      color: var(--on-header-muted);
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 0.4rem 0.85rem;
+      border-radius: var(--rounded-full);
+      background: var(--header-surface);
+      border: 1px solid var(--header-border);
+      color: var(--on-header);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .header-pill.is-saved {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: transparent;
+      font-weight: 600;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-xs);
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--header-border);
+      background: var(--header-surface);
+      color: var(--on-header);
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+
+    .nav-tab:hover {
+      background: var(--header-surface-hover);
+    }
+
+    .nav-tab.is-active {
+      background: var(--surface-container-low);
+      color: var(--primary);
+      border-color: var(--surface-container-low);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav-tab:not(.is-active) .tab-badge {
+      background: var(--header-surface-hover);
+      color: var(--on-header);
+    }
+
+    /* Main Layout */
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg) var(--space-md) var(--space-2xl);
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .page-grid * { min-width: 0; }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .tab-panel.is-active {
+      display: flex;
+      animation: panelFadeIn var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes panelFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Inline Toast */
+    .toast-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: 0.75rem var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: 1px solid var(--primary);
+      font-weight: 600;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .toast-banner.is-visible {
+      display: flex;
+    }
+
+    .toast-banner.is-error {
+      background: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .toast-banner.is-warning {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+      border-color: var(--tertiary);
+    }
+
+    .toast-close {
+      background: transparent;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      min-width: 36px;
+      min-height: 36px;
+      border-radius: var(--rounded);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: var(--border-soft);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .card.is-leaf-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: transparent;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
+      border-bottom: var(--border-soft);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+
+    .section-sub {
+      margin: var(--space-xs) 0 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    .subsection-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin: var(--space-lg) 0 var(--space-sm);
+    }
+
+    .subsection-title {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* KPI / Summary Grids */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-card {
+      background: var(--surface-container-low);
+      border: var(--border-soft);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .kpi-card.is-leaf-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: transparent;
+    }
+
+    .kpi-card.is-loss {
+      background: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .kpi-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-card.is-leaf-highlight .kpi-label {
+      color: var(--on-primary-container);
+    }
+
+    .kpi-card.is-loss .kpi-label {
+      color: var(--error);
+    }
+
+    .kpi-value {
+      font-size: clamp(1.35rem, 1.15rem + 0.7vw, 1.75rem);
+      font-weight: 700;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .kpi-card.is-leaf-highlight .kpi-value {
+      color: var(--on-primary-container);
+    }
+
+    .kpi-card.is-positive .kpi-value {
+      color: var(--positive);
+    }
+
+    .kpi-card.is-loss .kpi-value {
+      color: var(--error);
+    }
+
+    .kpi-note {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-card.is-leaf-highlight .kpi-note {
+      color: var(--on-primary-container);
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .field.is-span-2 {
+      grid-column: span 2;
+    }
+
+    label, .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      display: block;
+    }
+
+    .field-hint {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="month"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    select {
+      padding-right: 2rem;
+      cursor: pointer;
+    }
+
+    textarea {
+      min-height: 44px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: var(--focus-glow);
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.55rem 1.05rem;
+      border-radius: var(--rounded);
+      border: 1px solid transparent;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+
+    .btn-outline {
+      background: var(--surface-container-low);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--primary-container);
+    }
+
+    .btn-danger {
+      background: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    .btn-danger.is-armed {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.84rem;
+    }
+
+    /* Quick Picker Bar */
+    .quick-bar {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(200px, 2fr) minmax(90px, 0.7fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+      margin-bottom: var(--space-md);
+    }
+
+    /* Sales & Expense Dynamic Rows */
+    .rows-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .sale-row {
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(170px, 2fr) minmax(76px, 0.7fr) minmax(110px, 1fr) minmax(110px, 1fr) minmax(110px, 1fr) minmax(105px, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .expense-row {
+      background: var(--background);
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(180px, 2fr) minmax(130px, 1fr) auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .row-actions-end {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+    }
+
+    .row-profit-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.55rem;
+      border-radius: var(--rounded-full);
+      background: var(--positive-container);
+      color: var(--positive);
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .row-profit-chip.is-loss {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Badges & Tags */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.22rem 0.65rem;
+      border-radius: var(--rounded-full);
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      white-space: nowrap;
+    }
+
+    .badge.is-green {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .badge.is-amber {
+      background: var(--tertiary-container);
+      color: var(--on-tertiary-container);
+    }
+
+    .badge.is-red {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: var(--border-soft);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: 0.8125rem;
+      padding: 0.7rem 0.75rem;
+      border-bottom: var(--border-soft);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.7rem 0.75rem;
+      border-bottom: var(--border-soft);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    tbody tr:hover {
+      background: var(--background);
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tfoot td {
+      background: var(--surface-container);
+      font-weight: 700;
+      border-top: 2px solid var(--outline-variant);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: var(--space-xl) var(--space-md);
+      background: var(--background);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .empty-state p {
+      margin: 0;
+      max-width: 48ch;
+    }
+
+    /* Two-column split for report visuals */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Top Product Bars */
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .rank-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--border-soft);
+    }
+
+    .rank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-weight: 600;
+    }
+
+    .rank-bar-track {
+      height: 8px;
+      width: 100%;
+      background: var(--surface-container-high);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+
+    .rank-bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    /* SVG Chart */
+    .chart-box {
+      width: 100%;
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Settings & Backup Layout */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .cat-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+
+    .cat-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--rounded-full);
+      background: var(--surface-container);
+      border: var(--border-soft);
+      font-size: 0.84rem;
+      font-weight: 500;
+    }
+
+    .cat-chip button {
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      padding: 0 2px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .backup-box {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .backup-block {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .backup-block.is-danger {
+      background: var(--error-container);
+      border-color: var(--error);
+    }
+
+    /* Print / PDF Preview Overlay */
+    .print-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--backdrop-scrim);
+      overflow-y: auto;
+      padding: var(--space-lg) var(--space-md);
+    }
+
+    .print-overlay.is-open {
+      display: block;
+    }
+
+    .print-toolbar {
+      max-width: 820px;
+      margin: 0 auto var(--space-md);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      box-shadow: var(--shadow-soft-hover);
+    }
+
+    .print-sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      padding: var(--space-xl);
+      border-radius: var(--rounded);
+      box-shadow: var(--shadow-soft-hover);
+    }
+
+    .print-header {
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .print-shop-name {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+    }
+
+    .print-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+
+    .print-stat {
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      padding: 0.6rem 0.75rem;
+      background: var(--background);
+    }
+
+    .print-stat-label {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    .print-stat-val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    .print-signatures {
+      margin-top: var(--space-2xl);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-xl);
+      padding-top: var(--space-lg);
+    }
+
+    .sig-line {
+      min-width: 170px;
+      border-top: 1px solid var(--outline);
+      padding-top: 0.35rem;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--on-surface-variant);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .sale-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .sale-row .field-product {
+        grid-column: span 2;
+      }
+      .sale-row .row-actions-end {
+        grid-column: span 2;
+        justify-content: space-between;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-sm) var(--space-xl);
+      }
+      .card {
+        padding: var(--space-md);
+      }
+      .field.is-span-2 {
+        grid-column: span 1;
+      }
+      .quick-bar {
+        grid-template-columns: 1fr;
+      }
+      .sale-row, .expense-row {
+        grid-template-columns: 1fr;
+      }
+      .sale-row .field-product,
+      .sale-row .row-actions-end {
+        grid-column: span 1;
+      }
+      .nav-tabs {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .print-sheet {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: var(--surface-container-low) !important;
+      }
+      .app-header,
+      .page-grid,
+      .print-toolbar {
+        display: none !important;
+      }
+      .print-overlay {
+        display: block !important;
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .print-sheet {
+        max-width: 100% !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        border: 0 !important;
+      }
+      .table-wrap {
+        overflow: visible !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand-block">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+              <path d="M8 7h8"/>
+              <path d="M8 11h6"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title" id="header-shop-name">কাপড়ের দোকানের হিসাবখাতা</h1>
+            <p class="brand-sub" id="header-shop-sub">দৈনিক বিক্রি, খরচ, বাকি আদায় ও লাভ-ক্ষতির পূর্ণাঙ্গ হিসাব</p>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span class="header-pill" id="header-today-pill">আজকের তারিখ</span>
+          <span class="header-pill is-saved" id="header-save-status">সব তথ্য সংরক্ষিত</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="প্রধান মেনু">
+        <button type="button" class="nav-tab is-active" id="tab-btn-daily" onclick="switchTab('daily')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <span>দৈনিক হিসাব</span>
+          <span class="tab-badge" id="badge-days-count">০</span>
+        </button>
+        <button type="button" class="nav-tab" id="tab-btn-products" onclick="switchTab('products')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>
+          <span>পণ্য তালিকা</span>
+          <span class="tab-badge" id="badge-products-count">০</span>
+        </button>
+        <button type="button" class="nav-tab" id="tab-btn-monthly" onclick="switchTab('monthly')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+          <span>মাসিক রিপোর্ট</span>
+        </button>
+        <button type="button" class="nav-tab" id="tab-btn-settings" onclick="switchTab('settings')">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg>
+          <span>ব্যাকআপ ও সেটিংস</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <div id="toast-banner" class="toast-banner" role="status" aria-live="polite">
+      <span id="toast-message"></span>
+      <button type="button" class="toast-close" aria-label="বার্তা বন্ধ করুন" onclick="hideToast()">✕</button>
+    </div>
+
+    <!-- ==================== ১. দৈনিক হিসাব ==================== -->
+    <section id="panel-daily" class="tab-panel is-active" aria-labelledby="tab-btn-daily">
+      <!-- স্বয়ংক্রিয় দৈনিক সারাংশ -->
+      <div class="kpi-grid" aria-label="স্বয়ংক্রিয় দৈনিক সারাংশ">
+        <div class="kpi-card is-leaf-highlight">
+          <span class="kpi-label">দিন শেষে নগদ (ক্যাশ)</span>
+          <span class="kpi-value" id="sum-closing-cash">৳ ০</span>
+          <span class="kpi-note" id="sum-closing-formula">সকাল + নগদ বিক্রি + বাকি আদায় − খরচ</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">মোট বিক্রি</span>
+          <span class="kpi-value" id="sum-total-sales">৳ ০</span>
+          <span class="kpi-note" id="sum-sales-split">নগদ: ৳ ০ | বাকি: ৳ ০ (০ পিস)</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">মোট ক্রয়মূল্য</span>
+          <span class="kpi-value" id="sum-total-cost">৳ ০</span>
+          <span class="kpi-note">বিক্রিত পণ্যের মোট কেনা দাম</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">আজকের খরচ</span>
+          <span class="kpi-value" id="sum-total-expense">৳ ০</span>
+          <span class="kpi-note" id="sum-expense-count">০টি খরচের এন্ট্রি</span>
+        </div>
+        <div class="kpi-card is-positive" id="sum-profit-card">
+          <span class="kpi-label">আনুমানিক লাভ</span>
+          <span class="kpi-value" id="sum-est-profit">৳ ০</span>
+          <span class="kpi-note" id="sum-profit-margin">মোট বিক্রি − ক্রয়মূল্য − খরচ</span>
+        </div>
+      </div>
+
+      <!-- দৈনিক হিসাব এন্ট্রি কার্ড -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="section-title">দৈনিক হিসাব খাতা</h2>
+            <p class="section-sub" id="daily-edit-status">আজকের নতুন হিসাব লিখুন অথবা নিচের তালিকা থেকে আগের দিন লোড করুন</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-carry-cash" onclick="carryPreviousCash()">
+              গত দিনের নগদ আনুন
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="openDailyPrintPreview(null)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>PDF / প্রিন্ট</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="daily-date">তারিখ</label>
+            <input type="date" id="daily-date" onchange="onDailyDateChange()">
+          </div>
+          <div class="field">
+            <label for="daily-opening-cash">সকালের নগদ টাকা (৳)</label>
+            <input type="number" id="daily-opening-cash" min="0" step="any" placeholder="0" oninput="onDailyHeaderInput()">
+          </div>
+          <div class="field">
+            <label for="daily-due-collected">আজ আগের বাকি আদায় (৳)</label>
+            <input type="number" id="daily-due-collected" min="0" step="any" placeholder="0" oninput="onDailyHeaderInput()">
+          </div>
+          <div class="field is-span-2">
+            <label for="daily-note">নোট (বাকি আদায়, কাস্টমার বা বিশেষ তথ্য)</label>
+            <input type="text" id="daily-note" placeholder="যেমন: করিম ভাই ৫০০ টাকা বাকি পরিশোধ করেছেন" oninput="onDailyHeaderInput()">
+          </div>
+        </div>
+
+        <!-- পণ্য বিক্রির সারি -->
+        <div class="subsection-head">
+          <div>
+            <h3 class="subsection-title">পণ্য বিক্রির সারি</h3>
+            <span class="field-hint">পণ্য তালিকা থেকে বাছাই করলে ক্রয় ও বিক্রয়মূল্য স্বয়ংক্রিয়ভাবে হিসাব হবে; প্রয়োজনে সরাসরি পরিবর্তন করা যাবে।</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addSaleRow()">+ নতুন বিক্রির সারি</button>
+        </div>
+
+        <div class="quick-bar">
+          <div class="field">
+            <label for="quick-product-select">পণ্য তালিকা থেকে দ্রুত যোগ করুন</label>
+            <select id="quick-product-select">
+              <option value="">-- পণ্য বাছাই করুন --</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="quick-product-qty">পরিমাণ (পিস)</label>
+            <input type="number" id="quick-product-qty" min="1" step="1" value="1">
+          </div>
+          <button type="button" class="btn btn-primary" onclick="addFromQuickProduct()">+ বিক্রিতে যোগ</button>
+        </div>
+
+        <datalist id="product-suggestions"></datalist>
+        <div id="sales-rows-container" class="rows-stack"></div>
+
+        <!-- আজকের খরচ -->
+        <div class="subsection-head">
+          <div>
+            <h3 class="subsection-title">আজকের খরচ</h3>
+            <span class="field-hint">চা-নাস্তা, বিদ্যুৎ বিল, পরিবহন, কর্মচারী বা দোকানের অন্যান্য খরচ লিখুন।</span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addExpenseRow()">+ নতুন খরচ যোগ করুন</button>
+        </div>
+        <div id="expense-rows-container" class="rows-stack"></div>
+
+        <!-- সংরক্ষণ ও পরিষ্কার বাটন -->
+        <div class="card-header" style="margin-top: var(--space-lg); margin-bottom: 0; padding-top: var(--space-md); padding-bottom: 0; border-bottom: 0; border-top: var(--border-soft);">
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-save-daily" onclick="saveDailyRecord()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span>হিসাব সংরক্ষণ করুন</span>
+            </button>
+            <button type="button" class="btn btn-outline" onclick="openDailyPrintPreview(null)">
+              আজকের PDF / প্রিন্ট
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="clearDailyForm(true)">
+              ফর্ম পরিষ্কার করুন
+            </button>
+          </div>
+          <span class="field-hint" id="daily-form-hint">নগদ + বাকি = বিক্রয়মূল্য স্বয়ংক্রিয়ভাবে সমন্বয় হয়</span>
+        </div>
+      </div>
+
+      <!-- আগের দিনের সংরক্ষিত হিসাবের তালিকা -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="section-title">আগের দিনের সংরক্ষিত হিসাবের তালিকা</h2>
+            <p class="section-sub">যেকোনো দিনের হিসাব সম্পাদনা, CSV ডাউনলোড বা PDF হিসেবে প্রিন্ট করুন</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="downloadAllDaysCsv()">সব দিনের CSV</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: var(--space-md);">
+          <div class="field">
+            <label for="history-search">খুঁজুন (তারিখ, নোট বা পণ্যের নাম)</label>
+            <input type="text" id="history-search" placeholder="যেমন: শাড়ি বা 2026-12" oninput="renderHistoryList()">
+          </div>
+          <div class="field">
+            <label for="history-month-filter">মাস অনুযায়ী ফিল্টার</label>
+            <select id="history-month-filter" onchange="renderHistoryList()">
+              <option value="">সব মাস</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="history-list-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ২. পণ্য তালিকা ==================== -->
+    <section id="panel-products" class="tab-panel" aria-labelledby="tab-btn-products">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="section-title" id="product-form-title">নতুন পণ্য যোগ করুন</h2>
+            <p class="section-sub">দোকানের কাপড়ের ক্যাটাগরি, ক্রয়মূল্য ও বিক্রয়মূল্য সংরক্ষণ করুন যাতে দৈনিক বিক্রিতে দ্রুত ব্যবহার করা যায়</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-cancel-product-edit" onclick="cancelProductEdit()">
+            সম্পাদনা বাতিল
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="prod-category">পণ্যের ক্যাটাগরি</label>
+            <select id="prod-category" onchange="onProductCategoryChange()"></select>
+          </div>
+          <div class="field hidden" id="prod-custom-cat-wrap">
+            <label for="prod-custom-category">নতুন ক্যাটাগরির নাম</label>
+            <input type="text" id="prod-custom-category" placeholder="যেমন: জর্জেট শাড়ি">
+          </div>
+          <div class="field">
+            <label for="prod-name">পণ্যের নাম</label>
+            <input type="text" id="prod-name" placeholder="যেমন: টাঙ্গাইল সুতি শাড়ি">
+          </div>
+          <div class="field">
+            <label for="prod-cost">ক্রয়মূল্য (প্রতি পিস ৳)</label>
+            <input type="number" id="prod-cost" min="0" step="any" placeholder="0" oninput="updateProductMarginPreview()">
+          </div>
+          <div class="field">
+            <label for="prod-sell">বিক্রয়মূল্য (প্রতি পিস ৳)</label>
+            <input type="number" id="prod-sell" min="0" step="any" placeholder="0" oninput="updateProductMarginPreview()">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btn-save-product" onclick="saveProduct()">পণ্য যোগ করুন</button>
+          </div>
+        </div>
+        <div style="margin-top: var(--space-sm);">
+          <span class="badge is-green" id="prod-margin-preview">প্রতি পিস আনুমানিক লাভ: ৳ ০</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="section-title">সংরক্ষিত পণ্য তালিকা</h2>
+            <p class="section-sub">নাম বা ক্যাটাগরি দিয়ে খুঁজুন এবং সরাসরি দৈনিক বিক্রিতে যোগ করুন</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-load-sample-products" onclick="loadSampleGarments()">
+            নমুনা কাপড়ের তালিকা যোগ করুন
+          </button>
+        </div>
+
+        <div class="form-grid" style="margin-bottom: var(--space-md);">
+          <div class="field">
+            <label for="prod-search">পণ্য খুঁজুন</label>
+            <input type="text" id="prod-search" placeholder="পণ্যের নাম লিখুন…" oninput="renderProductList()">
+          </div>
+          <div class="field">
+            <label for="prod-filter-cat">ক্যাটাগরি ফিল্টার</label>
+            <select id="prod-filter-cat" onchange="renderProductList()">
+              <option value="">সব ক্যাটাগরি</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="product-list-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ৩. মাসিক রিপোর্ট ==================== -->
+    <section id="panel-monthly" class="tab-panel" aria-labelledby="tab-btn-monthly">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="section-title">মাসিক হিসাব ও বিশ্লেষণ</h2>
+            <p class="section-sub">মাস নির্বাচন করে বিক্রি, খরচ, বাকি আদায়, লাভ ও সবচেয়ে বেশি বিক্রি হওয়া পণ্য দেখুন</p>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openMonthlyPrintPreview()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+              <span>মাসিক PDF / প্রিন্ট</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="downloadSelectedMonthCsv()">মাসিক CSV</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="align-items: center;">
+          <div class="field" style="max-width: 240px;">
+            <label for="report-month">মাস নির্বাচন করুন</label>
+            <input type="month" id="report-month" onchange="renderMonthlyReport()">
+          </div>
+          <div class="field">
+            <span class="field-label">সংরক্ষিত মাসসমূহ</span>
+            <div class="cat-chips" id="available-month-chips"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="monthly-kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">মাসের মোট বিক্রি</span>
+          <span class="kpi-value" id="mon-total-sales">৳ ০</span>
+          <span class="kpi-note" id="mon-days-count">০ দিনের হিসাব</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">নগদ বিক্রি</span>
+          <span class="kpi-value" id="mon-cash-sales">৳ ০</span>
+          <span class="kpi-note">সরাসরি নগদ আদায়</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">বাকি বিক্রি</span>
+          <span class="kpi-value" id="mon-due-sales">৳ ০</span>
+          <span class="kpi-note">নতুন বকেয়া</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">মোট বাকি আদায়</span>
+          <span class="kpi-value" id="mon-due-collected">৳ ০</span>
+          <span class="kpi-note">আগের বকেয়া আদায়</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">মোট ক্রয়মূল্য</span>
+          <span class="kpi-value" id="mon-total-cost">৳ ০</span>
+          <span class="kpi-note">বিক্রিত পণ্যের মূল্য</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">মোট খরচ</span>
+          <span class="kpi-value" id="mon-total-expense">৳ ০</span>
+          <span class="kpi-note">দোকানের আনুষঙ্গিক ব্যয়</span>
+        </div>
+        <div class="kpi-card is-leaf-highlight" id="mon-profit-card">
+          <span class="kpi-label">মাসিক আনুমানিক লাভ</span>
+          <span class="kpi-value" id="mon-est-profit">৳ ০</span>
+          <span class="kpi-note" id="mon-profit-margin">মোট বিক্রি − ক্রয়মূল্য − খরচ</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">বিক্রি হওয়া মোট পিস</span>
+          <span class="kpi-value" id="mon-total-pieces">০ পিস</span>
+          <span class="kpi-note">সকল পণ্য মিলিয়ে</span>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="section-title">সবচেয়ে বেশি বিক্রি হওয়া পণ্য</h3>
+              <p class="section-sub">বিক্রির পরিমাণ (পিস) ও মোট বিক্রয়মূল্য অনুযায়ী</p>
+            </div>
+          </div>
+          <div id="monthly-top-products"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="section-title">দিনভিত্তিক বিক্রি ও খরচ</h3>
+              <p class="section-sub">নির্বাচিত মাসের প্রতিদিনের তুলনা</p>
+            </div>
+          </div>
+          <div class="chart-box">
+            <div class="chart-legend">
+              <span class="legend-item"><span class="legend-dot" style="background: var(--data-1);"></span> মোট বিক্রি</span>
+              <span class="legend-item"><span class="legend-dot" style="background: var(--data-3);"></span> খরচ</span>
+            </div>
+            <div id="monthly-chart-container" style="min-height: 200px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3 class="section-title">মাসের দিনভিত্তিক তালিকা</h3>
+            <p class="section-sub">যেকোনো দিনের বিস্তারিত দেখতে সম্পাদনা বা PDF বাটনে ক্লিক করুন</p>
+          </div>
+        </div>
+        <div id="monthly-days-table"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ৪. ব্যাকআপ ও সেটিংস ==================== -->
+    <section id="panel-settings" class="tab-panel" aria-labelledby="tab-btn-settings">
+      <div class="settings-grid">
+        <!-- দোকানের তথ্য -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="section-title">দোকানের তথ্য ও সেটিংস</h2>
+              <p class="section-sub">এই তথ্যগুলো হেডার এবং PDF রিপোর্টের শিরোনামে প্রদর্শিত হবে</p>
+            </div>
+          </div>
+
+          <div class="backup-box">
+            <div class="field">
+              <label for="set-shop-name">দোকানের নাম</label>
+              <input type="text" id="set-shop-name" placeholder="যেমন: আমানত বস্ত্রালয়">
+            </div>
+            <div class="field">
+              <label for="set-shop-sub">উপশিরোনাম / স্লোগান</label>
+              <input type="text" id="set-shop-sub" placeholder="দৈনিক বিক্রি, খরচ ও লাভ-ক্ষতির হিসাব">
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="set-owner-name">মালিকের নাম</label>
+                <input type="text" id="set-owner-name" placeholder="ঐচ্ছিক">
+              </div>
+              <div class="field">
+                <label for="set-phone">মোবাইল নম্বর</label>
+                <input type="text" id="set-phone" placeholder="০১৭...">
+              </div>
+            </div>
+            <div class="field">
+              <label for="set-address">দোকানের ঠিকানা</label>
+              <input type="text" id="set-address" placeholder="মার্কেটের নাম, বাজার, জেলা">
+            </div>
+            <div class="field">
+              <label for="set-bangla-digits">সংখ্যা প্রদর্শন পদ্ধতি</label>
+              <select id="set-bangla-digits">
+                <option value="true">বাংলা সংখ্যা (৳ ১২,৫০০)</option>
+                <option value="false">ইংরেজি সংখ্যা (৳ 12,500)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="set-new-category">পণ্যের ক্যাটাগরি ব্যবস্থাপনা</label>
+              <div class="btn-row">
+                <input type="text" id="set-new-category" placeholder="নতুন ক্যাটাগরি লিখুন" style="flex: 1;">
+                <button type="button" class="btn btn-secondary" onclick="addCategoryFromSettings()">যোগ করুন</button>
+              </div>
+              <div class="cat-chips" id="settings-category-chips"></div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" onclick="saveShopSettings()">সেটিংস সংরক্ষণ করুন</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ব্যাকআপ, CSV ও রিসেট -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="section-title">ব্যাকআপ, CSV ও ডেটা রিসেট</h2>
+              <p class="section-sub">নিরাপত্তার জন্য নিয়মিত JSON ব্যাকআপ ডাউনলোড করে সংরক্ষণ করুন</p>
+            </div>
+          </div>
+
+          <div class="backup-box">
+            <div class="backup-block">
+              <h3 class="subsection-title">সম্পূর্ণ JSON ব্যাকআপ ও রিস্টোর</h3>
+              <p class="field-hint" style="margin: 0;">আপনার সব দৈনিক হিসাব, পণ্য তালিকা এবং দোকানের সেটিংস একসাথে সংরক্ষণ বা পুনরুদ্ধার করুন।</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary btn-sm" onclick="downloadJsonBackup()">JSON ব্যাকআপ ডাউনলোড</button>
+              </div>
+              <div class="form-grid" style="margin-top: var(--space-xs);">
+                <div class="field">
+                  <label for="restore-json-file">ব্যাকআপ ফাইল (.json) নির্বাচন করুন</label>
+                  <input type="file" id="restore-json-file" accept=".json,application/json">
+                </div>
+                <div class="field">
+                  <label for="restore-mode">রিস্টোর পদ্ধতি</label>
+                  <select id="restore-mode">
+                    <option value="replace">সব তথ্য প্রতিস্থাপন (Replace)</option>
+                    <option value="merge">আগের তথ্যের সাথে যুক্ত করুন (Merge)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" onclick="restoreFromJsonFile()">ব্যাকআপ রিস্টোর করুন</button>
+              </div>
+            </div>
+
+            <div class="backup-block">
+              <h3 class="subsection-title">CSV ফাইল ডাউনলোড (Excel উপযোগী)</h3>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="downloadAllDaysCsv()">সব দিনের CSV ডাউনলোড</button>
+              </div>
+              <div class="form-grid" style="margin-top: var(--space-xs);">
+                <div class="field">
+                  <label for="csv-day-pick">নির্দিষ্ট দিনের CSV</label>
+                  <input type="date" id="csv-day-pick">
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="downloadPickedDayCsv()">দিনের CSV</button>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="csv-month-pick">নির্দিষ্ট মাসের CSV</label>
+                  <input type="month" id="csv-month-pick">
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="downloadPickedMonthCsv()">মাসের CSV</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="backup-block is-danger">
+              <h3 class="subsection-title" style="color: var(--error);">সব ডেটা রিসেট করুন</h3>
+              <p class="field-hint" style="margin: 0; color: var(--error);">সতর্কতা: রিসেট করলে সংরক্ষিত সব দৈনিক হিসাব ও পণ্য তালিকা স্থায়ীভাবে মুছে যাবে। আগে JSON ব্যাকআপ নিয়ে রাখুন।</p>
+              <div class="btn-row">
+                <button type="button" class="btn btn-danger btn-sm" id="btn-reset-all" onclick="resetAllAppData(this)">
+                  সব ডেটা রিসেট করুন
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== PDF / প্রিন্ট প্রিভিউ শিট ==================== -->
+  <div id="print-overlay" class="print-overlay" role="dialog" aria-modal="true" aria-labelledby="print-dialog-title">
+    <div class="print-toolbar">
+      <strong id="print-dialog-title">রিপোর্ট প্রিন্ট ও PDF প্রিভিউ</strong>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary btn-sm" onclick="triggerBrowserPrint()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>প্রিন্ট / PDF সেভ করুন</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="downloadPrintableTextReport()">টেক্সট কপি (.txt) ডাউনলোড</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closePrintPreview()">বন্ধ করুন</button>
+      </div>
+    </div>
+    <article id="print-sheet" class="print-sheet"></article>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const DEFAULT_CATEGORIES = [
+      `শাড়ি`,
+      `থ্রি-পিস`,
+      `পাঞ্জাবি`,
+      `শার্ট`,
+      `প্যান্ট`,
+      `টি-শার্ট`,
+      `বোরকা`,
+      `বাচ্চাদের পোশাক`,
+      `লুঙ্গি ও গামছা`,
+      `ওড়না ও হিজাব`,
+      `অন্যান্য`
+    ];
+
+    const BN_DIGITS = [`০`, `১`, `২`, `৩`, `৪`, `৫`, `৬`, `৭`, `৮`, `৯`];
+    const BN_MONTHS = [
+      `জানুয়ারি`, `ফেব্রুয়ারি`, `মার্চ`, `এপ্রিল`, `মে`, `জুন`,
+      `জুলাই`, `আগস্ট`, `সেপ্টেম্বর`, `অক্টোবর`, `নভেম্বর`, `ডিসেম্বর`
+    ];
+    const BN_WEEKDAYS = [
+      `রবিবার`, `সোমবার`, `মঙ্গলবার`, `বুধবার`, `বৃহস্পতিবার`, `শুক্রবার`, `শনিবার`
+    ];
+
+    let appState = {
+      version: 1,
+      settings: {
+        shopName: `কাপড়ের দোকানের হিসাবখাতা`,
+        shopSub: `দৈনিক বিক্রি, খরচ, বাকি আদায় ও লাভ-ক্ষতির পূর্ণাঙ্গ হিসাব`,
+        ownerName: ``,
+        phone: ``,
+        address: ``,
+        banglaDigits: true,
+        categories: DEFAULT_CATEGORIES.slice()
+      },
+      products: [],
+      dailyRecords: {},
+      draft: null
+    };
+
+    let currentForm = {
+      date: getTodayIso(),
+      openingCash: ``,
+      prevDueCollected: ``,
+      note: ``,
+      sales: [],
+      expenses: []
+    };
+
+    let editingProductId = null;
+    let lastPrintableText = ``;
+    let lastPrintableFilename = `report.txt`;
+    let toastTimer = null;
+    let saveDraftTimer = null;
+
+    function getTodayIso() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, `0`);
+      const day = String(d.getDate()).padStart(2, `0`);
+      return `${y}-${m}-${day}`;
+    }
+
+    function getCurrentMonthIso() {
+      return getTodayIso().slice(0, 7);
+    }
+
+    function createEmptySaleRow() {
+      return {
+        id: `s_` + Date.now().toString(36) + `_` + Math.random().toString(36).slice(2, 6),
+        productId: ``,
+        name: ``,
+        qty: 1,
+        unitSell: 0,
+        unitCost: 0,
+        sellPrice: ``,
+        costPrice: ``,
+        cashPaid: ``,
+        dueAmount: ``,
+        autoDue: true
+      };
+    }
+
+    function createEmptyExpenseRow() {
+      return {
+        id: `e_` + Date.now().toString(36) + `_` + Math.random().toString(36).slice(2, 6),
+        title: ``,
+        amount: ``
+      };
+    }
+
+    function toNum(val) {
+      const n = parseFloat(val);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function toDisplayDigits(str) {
+      const text = String(str);
+      if (!appState.settings.banglaDigits) return text;
+      return text.replace(/[0-9]/g, function (d) {
+        return BN_DIGITS[Number(d)];
+      });
+    }
+
+    function formatMoney(amount) {
+      const num = Math.round((toNum(amount) + Number.EPSILON) * 100) / 100;
+      const isNeg = num < 0;
+      const absVal = Math.abs(num);
+      const formatted = absVal.toLocaleString(`en-IN`, { maximumFractionDigits: 2 });
+      const sign = isNeg ? `−` : ``;
+      return `${sign}৳ ${toDisplayDigits(formatted)}`;
+    }
+
+    function formatNumber(n) {
+      const num = Math.round((toNum(n) + Number.EPSILON) * 100) / 100;
+      return toDisplayDigits(num.toLocaleString(`en-IN`, { maximumFractionDigits: 2 }));
+    }
+
+    function formatBanglaDate(isoDate, withWeekday) {
+      if (!isoDate || isoDate.length < 10) return isoDate || ``;
+      const parts = isoDate.split(`-`);
+      const y = Number(parts[0]);
+      const m = Number(parts[1]) - 1;
+      const d = Number(parts[2]);
+      const dateObj = new Date(y, m, d);
+      const monthName = BN_MONTHS[m] || parts[1];
+      const base = `${toDisplayDigits(d)} ${monthName} ${toDisplayDigits(y)}`;
+      if (withWeekday && !Number.isNaN(dateObj.getTime())) {
+        return `${base} (${BN_WEEKDAYS[dateObj.getDay()]})`;
+      }
+      return base;
+    }
+
+    function formatBanglaMonth(ym) {
+      if (!ym || ym.length < 7) return ym || ``;
+      const parts = ym.split(`-`);
+      const y = Number(parts[0]);
+      const m = Number(parts[1]) - 1;
+      return `${BN_MONTHS[m] || parts[1]} ${toDisplayDigits(y)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function showToast(msg, variant) {
+      const banner = document.getElementById(`toast-banner`);
+      const textEl = document.getElementById(`toast-message`);
+      if (!banner || !textEl) return;
+      textEl.textContent = msg;
+      banner.classList.remove(`is-error`, `is-warning`);
+      if (variant === `error`) banner.classList.add(`is-error`);
+      if (variant === `warning`) banner.classList.add(`is-warning`);
+      banner.classList.add(`is-visible`);
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4200);
+    }
+
+    function hideToast() {
+      const banner = document.getElementById(`toast-banner`);
+      if (banner) banner.classList.remove(`is-visible`);
+    }
+
+    async function persistState(statusLabel) {
+      const statusEl = document.getElementById(`header-save-status`);
+      if (statusEl) statusEl.textContent = `সংরক্ষণ হচ্ছে…`;
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+        if (statusEl) statusEl.textContent = statusLabel || `সব তথ্য সংরক্ষিত`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `সংরক্ষণে ত্রুটি`;
+        showToast(`তথ্য সংরক্ষণে সমস্যা হয়েছে। JSON ব্যাকআপ ডাউনলোড করে রাখুন।`, `error`);
+      }
+    }
+
+    function scheduleDraftPersist() {
+      appState.draft = JSON.parse(JSON.stringify(currentForm));
+      if (saveDraftTimer) clearTimeout(saveDraftTimer);
+      saveDraftTimer = setTimeout(function () {
+        persistState(`খসড়া সংরক্ষিত`);
+      }, 450);
+    }
+
+    /* ==================== ট্যাব ও হেডার ==================== */
+    function switchTab(tabName) {
+      const tabs = [`daily`, `products`, `monthly`, `settings`];
+      tabs.forEach(function (t) {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (btn) btn.classList.toggle(`is-active`, t === tabName);
+        if (panel) panel.classList.toggle(`is-active`, t === tabName);
+      });
+      if (tabName === `monthly`) {
+        renderMonthlyReport();
+      } else if (tabName === `products`) {
+        renderProductList();
+      } else if (tabName === `settings`) {
+        populateSettingsForm();
+      }
+    }
+
+    function renderHeaderMeta() {
+      const shopNameEl = document.getElementById(`header-shop-name`);
+      const shopSubEl = document.getElementById(`header-shop-sub`);
+      const todayPill = document.getElementById(`header-today-pill`);
+      const daysBadge = document.getElementById(`badge-days-count`);
+      const prodBadge = document.getElementById(`badge-products-count`);
+
+      if (shopNameEl) shopNameEl.textContent = appState.settings.shopName || `কাপড়ের দোকানের হিসাবখাতা`;
+      if (shopSubEl) {
+        const parts = [];
+        if (appState.settings.shopSub) parts.push(appState.settings.shopSub);
+        if (appState.settings.phone) parts.push(`ফোন: ${appState.settings.phone}`);
+        shopSubEl.textContent = parts.join(` • `);
+      }
+      if (todayPill) todayPill.textContent = formatBanglaDate(getTodayIso(), true);
+      if (daysBadge) daysBadge.textContent = formatNumber(Object.keys(appState.dailyRecords).length);
+      if (prodBadge) prodBadge.textContent = formatNumber(appState.products.length);
+    }
+
+    /* ==================== দৈনিক হিসাব গণনা ==================== */
+    function computeRecordSummary(rec) {
+      const openingCash = toNum(rec.openingCash);
+      const prevDueCollected = toNum(rec.prevDueCollected);
+
+      let totalSales = 0;
+      let totalCost = 0;
+      let totalCashSales = 0;
+      let totalDueSales = 0;
+      let totalPieces = 0;
+
+      const sales = Array.isArray(rec.sales) ? rec.sales : [];
+      sales.forEach(function (row) {
+        const hasAny = String(row.name || ``).trim() !== `` || toNum(row.sellPrice) > 0 || toNum(row.costPrice) > 0 || toNum(row.cashPaid) > 0 || toNum(row.dueAmount) > 0;
+        if (!hasAny) return;
+        const sell = toNum(row.sellPrice);
+        const cost = toNum(row.costPrice);
+        const cash = toNum(row.cashPaid);
+        const due = toNum(row.dueAmount);
+        const qty = Math.max(0, toNum(row.qty));
+
+        totalSales += sell;
+        totalCost += cost;
+        totalCashSales += cash;
+        totalDueSales += due;
+        totalPieces += qty;
+      });
+
+      let totalExpense = 0;
+      let expenseCount = 0;
+      const expenses = Array.isArray(rec.expenses) ? rec.expenses : [];
+      expenses.forEach(function (exp) {
+        const amt = toNum(exp.amount);
+        if (amt > 0 || String(exp.title || ``).trim() !== ``) {
+          totalExpense += amt;
+          if (amt > 0) expenseCount += 1;
+        }
+      });
+
+      const closingCash = openingCash + totalCashSales + prevDueCollected - totalExpense;
+      const estimatedProfit = totalSales - totalCost - totalExpense;
+      const marginPct = totalSales > 0 ? (estimatedProfit / totalSales) * 100 : 0;
+
+      return {
+        openingCash: openingCash,
+        prevDueCollected: prevDueCollected,
+        totalSales: totalSales,
+        totalCost: totalCost,
+        totalCashSales: totalCashSales,
+        totalDueSales: totalDueSales,
+        totalPieces: totalPieces,
+        totalExpense: totalExpense,
+        expenseCount: expenseCount,
+        closingCash: closingCash,
+        estimatedProfit: estimatedProfit,
+        marginPct: marginPct
+      };
+    }
+
+    function updateDailySummaryCards() {
+      const s = computeRecordSummary(currentForm);
+      const elClosing = document.getElementById(`sum-closing-cash`);
+      const elTotalSales = document.getElementById(`sum-total-sales`);
+      const elSalesSplit = document.getElementById(`sum-sales-split`);
+      const elTotalCost = document.getElementById(`sum-total-cost`);
+      const elTotalExpense = document.getElementById(`sum-total-expense`);
+      const elExpCount = document.getElementById(`sum-expense-count`);
+      const elProfit = document.getElementById(`sum-est-profit`);
+      const elMargin = document.getElementById(`sum-profit-margin`);
+      const elProfitCard = document.getElementById(`sum-profit-card`);
+
+      if (elClosing) elClosing.textContent = formatMoney(s.closingCash);
+      if (elTotalSales) elTotalSales.textContent = formatMoney(s.totalSales);
+      if (elSalesSplit) {
+        elSalesSplit.textContent = `নগদ: ${formatMoney(s.totalCashSales)} | বাকি: ${formatMoney(s.totalDueSales)} (${formatNumber(s.totalPieces)} পিস)`;
+      }
+      if (elTotalCost) elTotalCost.textContent = formatMoney(s.totalCost);
+      if (elTotalExpense) elTotalExpense.textContent = formatMoney(s.totalExpense);
+      if (elExpCount) elExpCount.textContent = `${formatNumber(s.expenseCount)}টি খরচের এন্ট্রি`;
+      if (elProfit) elProfit.textContent = formatMoney(s.estimatedProfit);
+      if (elMargin) {
+        elMargin.textContent = s.totalSales > 0
+          ? `লাভের হার: ${formatNumber(s.marginPct)}% (বিক্রি − ক্রয় − খরচ)`
+          : `মোট বিক্রি − ক্রয়মূল্য − খরচ`;
+      }
+      if (elProfitCard) {
+        elProfitCard.classList.remove(`is-positive`, `is-loss`);
+        elProfitCard.classList.add(s.estimatedProfit < 0 ? `is-loss` : `is-positive`);
+      }
+    }
+
+    function updateDailyEditStatus() {
+      const statusEl = document.getElementById(`daily-edit-status`);
+      if (!statusEl) return;
+      const dateStr = currentForm.date;
+      if (appState.dailyRecords[dateStr]) {
+        statusEl.textContent = `${formatBanglaDate(dateStr, true)}-এর সংরক্ষিত হিসাব সম্পাদনা করছেন`;
+      } else {
+        statusEl.textContent = `${formatBanglaDate(dateStr, true)}-এর নতুন হিসাব লিখছেন`;
+      }
+    }
+
+    function populateDailyFormInputs() {
+      const dateInput = document.getElementById(`daily-date`);
+      const openInput = document.getElementById(`daily-opening-cash`);
+      const dueInput = document.getElementById(`daily-due-collected`);
+      const noteInput = document.getElementById(`daily-note`);
+
+      if (dateInput) dateInput.value = currentForm.date || getTodayIso();
+      if (openInput) openInput.value = currentForm.openingCash === `` ? `` : currentForm.openingCash;
+      if (dueInput) dueInput.value = currentForm.prevDueCollected === `` ? `` : currentForm.prevDueCollected;
+      if (noteInput) noteInput.value = currentForm.note || ``;
+
+      if (!currentForm.sales || currentForm.sales.length === 0) {
+        currentForm.sales = [createEmptySaleRow()];
+      }
+      if (!currentForm.expenses || currentForm.expenses.length === 0) {
+        currentForm.expenses = [createEmptyExpenseRow()];
+      }
+
+      renderSalesRows();
+      renderExpenseRows();
+      updateDailySummaryCards();
+      updateDailyEditStatus();
+    }
+
+    function onDailyHeaderInput() {
+      const openInput = document.getElementById(`daily-opening-cash`);
+      const dueInput = document.getElementById(`daily-due-collected`);
+      const noteInput = document.getElementById(`daily-note`);
+      if (openInput) currentForm.openingCash = openInput.value;
+      if (dueInput) currentForm.prevDueCollected = dueInput.value;
+      if (noteInput) currentForm.note = noteInput.value;
+      updateDailySummaryCards();
+      scheduleDraftPersist();
+    }
+
+    function onDailyDateChange() {
+      const dateInput = document.getElementById(`daily-date`);
+      if (!dateInput || !dateInput.value) return;
+      const pickedDate = dateInput.value;
+      if (appState.dailyRecords[pickedDate]) {
+        loadDayIntoForm(pickedDate, true);
+      } else {
+        currentForm.date = pickedDate;
+        updateDailyEditStatus();
+        scheduleDraftPersist();
+      }
+    }
+
+    function carryPreviousCash() {
+      const currentDate = currentForm.date || getTodayIso();
+      const prevDates = Object.keys(appState.dailyRecords)
+        .filter(function (d) { return d < currentDate; })
+        .sort();
+      if (prevDates.length === 0) {
+        showToast(`আগের কোনো দিনের সংরক্ষিত হিসাব পাওয়া যায়নি।`, `warning`);
+        return;
+      }
+      const lastDate = prevDates[prevDates.length - 1];
+      const summary = computeRecordSummary(appState.dailyRecords[lastDate]);
+      currentForm.openingCash = Math.max(0, Math.round((summary.closingCash + Number.EPSILON) * 100) / 100);
+      const openInput = document.getElementById(`daily-opening-cash`);
+      if (openInput) openInput.value = currentForm.openingCash;
+      updateDailySummaryCards();
+      scheduleDraftPersist();
+      showToast(`${formatBanglaDate(lastDate, false)}-এর দিন শেষে নগদ ${formatMoney(currentForm.openingCash)} আনা হয়েছে।`);
+    }
+
+    /* ==================== বিক্রির সারি ==================== */
+    function renderSalesRows() {
+      const container = document.getElementById(`sales-rows-container`);
+      if (!container) return;
+
+      container.innerHTML = currentForm.sales.map(function (row, idx) {
+        const profit = toNum(row.sellPrice) - toNum(row.costPrice);
+        const profitClass = profit < 0 ? `row-profit-chip is-loss` : `row-profit-chip`;
+        const profitText = `লাভ: ${formatMoney(profit)}`;
+        return `
+          <div class="sale-row" data-sale-idx="${idx}">
+            <div class="field field-product">
+              <label for="sale-name-${idx}">পণ্যের নাম (#${toDisplayDigits(idx + 1)})</label>
+              <input type="text" id="sale-name-${idx}" list="product-suggestions" placeholder="যেমন: জামদানি শাড়ি" value="${escapeHtml(row.name)}" oninput="handleSaleNameInput(${idx}, this.value)">
+            </div>
+            <div class="field">
+              <label for="sale-qty-${idx}">পরিমাণ</label>
+              <input type="number" id="sale-qty-${idx}" min="1" step="1" value="${escapeHtml(row.qty)}" oninput="handleSaleQtyInput(${idx}, this.value)">
+            </div>
+            <div class="field">
+              <label for="sale-sell-${idx}">বিক্রয়মূল্য (৳)</label>
+              <input type="number" id="sale-sell-${idx}" min="0" step="any" placeholder="0" value="${escapeHtml(row.sellPrice)}" oninput="handleSaleSellInput(${idx}, this.value)">
+            </div>
+            <div class="field">
+              <label for="sale-cost-${idx}">ক্রয়মূল্য (৳)</label>
+              <input type="number" id="sale-cost-${idx}" min="0" step="any" placeholder="0" value="${escapeHtml(row.costPrice)}" oninput="handleSaleCostInput(${idx}, this.value)">
+            </div>
+            <div class="field">
+              <label for="sale-cash-${idx}">নগদ টাকা (৳)</label>
+              <input type="number" id="sale-cash-${idx}" min="0" step="any" placeholder="0" value="${escapeHtml(row.cashPaid)}" oninput="handleSaleCashInput(${idx}, this.value)">
+            </div>
+            <div class="field">
+              <label for="sale-due-${idx}">বাকি বিক্রি (৳)</label>
+              <input type="number" id="sale-due-${idx}" min="0" step="any" placeholder="0" value="${escapeHtml(row.dueAmount)}" oninput="handleSaleDueInput(${idx}, this.value)">
+            </div>
+            <div class="row-actions-end">
+              <span class="${profitClass}" data-profit-chip="true">${profitText}</span>
+              <button type="button" class="btn btn-secondary btn-sm" title="সারি মুছুন" onclick="removeSaleRow(${idx})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function updateSaleRowVisuals(idx) {
+      const container = document.getElementById(`sales-rows-container`);
+      if (!container) return;
+      const rowEl = container.querySelector(`[data-sale-idx="${idx}"]`);
+      if (!rowEl) return;
+      const row = currentForm.sales[idx];
+      if (!row) return;
+
+      const chip = rowEl.querySelector(`[data-profit-chip="true"]`);
+      if (chip) {
+        const profit = toNum(row.sellPrice) - toNum(row.costPrice);
+        chip.textContent = `লাভ: ${formatMoney(profit)}`;
+        chip.classList.toggle(`is-loss`, profit < 0);
+      }
+      updateDailySummaryCards();
+      scheduleDraftPersist();
+    }
+
+    function syncRowInputsFromState(idx) {
+      const container = document.getElementById(`sales-rows-container`);
+      if (!container) return;
+      const rowEl = container.querySelector(`[data-sale-idx="${idx}"]`);
+      if (!rowEl) return;
+      const row = currentForm.sales[idx];
+      if (!row) return;
+      const inputs = rowEl.querySelectorAll(`input`);
+      // 0:name, 1:qty, 2:sell, 3:cost, 4:cash, 5:due
+      if (inputs[2]) inputs[2].value = row.sellPrice;
+      if (inputs[3]) inputs[3].value = row.costPrice;
+      if (inputs[4]) inputs[4].value = row.cashPaid;
+      if (inputs[5]) inputs[5].value = row.dueAmount;
+    }
+
+    function handleSaleNameInput(idx, val) {
+      const row = currentForm.sales[idx];
+      if (!row) return;
+      row.name = val;
+      const matched = appState.products.find(function (p) {
+        return p.name.trim().toLowerCase() === String(val || ``).trim().toLowerCase();
+      });
+      if (matched) {
+        row.productId = matched.id;
+        row.unitSell = toNum(matched.sellPrice);
+        row.unitCost = toNum(matched.costPrice);
+        const qty = Math.max(1, toNum(row.qty) || 1);
+        row.qty = qty;
+        row.sellPrice = Math.round(row.unitSell * qty * 100) / 100;
+        row.costPrice = Math.round(row.unitCost * qty * 100) / 100;
+        row.cashPaid = row.sellPrice;
+        row.dueAmount = 0;
+        row.autoDue = true;
+        syncRowInputsFromState(idx);
+      }
+      updateSaleRowVisuals(idx);
+    }
+
+    function handleSaleQtyInput(idx, val) {
+      const row = currentForm.sales[idx];
+      if (!row) return;
+      row.qty = val;
+      const qty = Math.max(0, toNum(val));
+      if (row.unitSell > 0 || row.unitCost > 0) {
+        row.sellPrice = Math.round(row.unitSell * qty * 100) / 100;
+        row.costPrice = Math.round(row.unitCost * qty * 100) / 100;
+        if (row.autoDue) {
+          row.cashPaid = row.sellPrice;
+          row.dueAmount = 0;
+        } else {
+          row.dueAmount = Math.max(0, Math.round((toNum(row.sellPrice) - toNum(row.cashPaid)) * 100) / 100);
+        }
+        syncRowInputsFromState(idx);
+      }
+      updateSaleRowVisuals(idx);
+    }
+
+    function handleSaleSellInput(idx, val) {
+      const row = currentForm.sales[idx];
+      if (!row) return;
+      row.sellPrice = val;
+      const qty = Math.max(1, toNum(row.qty) || 1);
+      row.unitSell = toNum(val) / qty;
+      if (row.autoDue) {
+        row.cashPaid = val;
+        row.dueAmount = val === `` ? `` : 0;
+      } else {
+        const due = Math.max(0, Math.round((toNum(val) - toNum(row.cashPaid)) * 100) / 100);
+        row.dueAmount = val === `` ? `` : due;
+      }
+      syncRowInputsFromState(idx);
+      updateSaleRowVisuals(idx);
+    }
+
+    function handleSaleCostInput(idx, val) {
+      const row = currentForm.sales[idx];
+      if (!row) return;
+      row.costPrice = val;
+      const qty = Math.max(1, toNum(row.qty) || 1);
+      row.unitCost = toNum(val) / qty;
+      updateSaleRowVisuals(idx);
+    }
+
+    function handleSaleCashInput(idx, val) {
+      const row = currentForm.sales[idx];
+      if (!row) return;
+      row.cashPaid = val;
+      row.autoDue = false;
+      const sell = toNum(row.sellPrice);
+      if (sell > 0 || val !== ``) {
+        row.dueAmount = Math.max(0, Math.round((sell - toNum(val)) * 100) / 100);
+        const container = document.getElementById(`sales-rows-container`);
+        if (container) {
+          const rowEl = container.querySelector(`[data-sale-idx="${idx}"]`);
+          const inputs = rowEl ? rowEl.querySelectorAll(`input`) : null;
+          if (inputs && inputs[5]) inputs[5].value = row.dueAmount;
+        }
+      }
+      updateSaleRowVisuals(idx);
+    }
+
+    function handleSaleDueInput(idx, val) {
+      const row = currentForm.sales[idx];
+      if (!row) return;
+      row.dueAmount = val;
+      row.autoDue = false;
+      const sell = toNum(row.sellPrice);
+      if (sell > 0) {
+        row.cashPaid = Math.max(0, Math.round((sell - toNum(val)) * 100) / 100);
+        const container = document.getElementById(`sales-rows-container`);
+        if (container) {
+          const rowEl = container.querySelector(`[data-sale-idx="${idx}"]`);
+          const inputs = rowEl ? rowEl.querySelectorAll(`input`) : null;
+          if (inputs && inputs[4]) inputs[4].value = row.cashPaid;
+        }
+      }
+      updateSaleRowVisuals(idx);
+    }
+
+    function addSaleRow() {
+      currentForm.sales.push(createEmptySaleRow());
+      renderSalesRows();
+      updateDailySummaryCards();
+      scheduleDraftPersist();
+    }
+
+    function removeSaleRow(idx) {
+      if (currentForm.sales.length <= 1) {
+        currentForm.sales = [createEmptySaleRow()];
+      } else {
+        currentForm.sales.splice(idx, 1);
+      }
+      renderSalesRows();
+      updateDailySummaryCards();
+      scheduleDraftPersist();
+    }
+
+    function addFromQuickProduct() {
+      const sel = document.getElementById(`quick-product-select`);
+      const qtyEl = document.getElementById(`quick-product-qty`);
+      if (!sel || !sel.value) {
+        showToast(`অনুগ্রহ করে আগে তালিকা থেকে একটি পণ্য বাছাই করুন।`, `warning`);
+        return;
+      }
+      const product = appState.products.find(function (p) { return p.id === sel.value; });
+      if (!product) return;
+      const qty = Math.max(1, Math.round(toNum(qtyEl ? qtyEl.value : 1) || 1));
+      appendProductToDailySales(product, qty);
+      sel.value = ``;
+      if (qtyEl) qtyEl.value = 1;
+    }
+
+    function appendProductToDailySales(product, qty) {
+      const sellTotal = Math.round(toNum(product.sellPrice) * qty * 100) / 100;
+      const costTotal = Math.round(toNum(product.costPrice) * qty * 100) / 100;
+      const newRow = {
+        id: `s_` + Date.now().toString(36) + `_` + Math.random().toString(36).slice(2, 6),
+        productId: product.id,
+        name: product.name,
+        qty: qty,
+        unitSell: toNum(product.sellPrice),
+        unitCost: toNum(product.costPrice),
+        sellPrice: sellTotal,
+        costPrice: costTotal,
+        cashPaid: sellTotal,
+        dueAmount: 0,
+        autoDue: true
+      };
+
+      const first = currentForm.sales[0];
+      if (currentForm.sales.length === 1 && first && !first.name && !first.sellPrice && !first.costPrice) {
+        currentForm.sales[0] = newRow;
+      } else {
+        currentForm.sales.push(newRow);
+      }
+      renderSalesRows();
+      updateDailySummaryCards();
+      scheduleDraftPersist();
+      showToast(`"${product.name}" (${formatNumber(qty)} পিস) বিক্রির সারিতে যোগ করা হয়েছে।`);
+    }
+
+    /* ==================== খরচের সারি ==================== */
+    function renderExpenseRows() {
+      const container = document.getElementById(`expense-rows-container`);
+      if (!container) return;
+      container.innerHTML = currentForm.expenses.map(function (exp, idx) {
+        return `
+          <div class="expense-row" data-exp-idx="${idx}">
+            <div class="field">
+              <label for="exp-title-${idx}">খরচের বিবরণ (#${toDisplayDigits(idx + 1)})</label>
+              <input type="text" id="exp-title-${idx}" placeholder="যেমন: চা-নাস্তা, বিদ্যুৎ বিল, পরিবহন" value="${escapeHtml(exp.title)}" oninput="handleExpenseTitleInput(${idx}, this.value)">
+            </div>
+            <div class="field">
+              <label for="exp-amt-${idx}">খরচের পরিমাণ (৳)</label>
+              <input type="number" id="exp-amt-${idx}" min="0" step="any" placeholder="0" value="${escapeHtml(exp.amount)}" oninput="handleExpenseAmountInput(${idx}, this.value)">
+            </div>
+            <div class="row-actions-end">
+              <button type="button" class="btn btn-secondary btn-sm" title="খরচ মুছুন" onclick="removeExpenseRow(${idx})">✕</button>
+            </div>
+          </div>
+        `;
+      }).join(``);
+    }
+
+    function handleExpenseTitleInput(idx, val) {
+      if (!currentForm.expenses[idx]) return;
+      currentForm.expenses[idx].title = val;
+      scheduleDraftPersist();
+    }
+
+    function handleExpenseAmountInput(idx, val) {
+      if (!currentForm.expenses[idx]) return;
+      currentForm.expenses[idx].amount = val;
+      updateDailySummaryCards();
+      scheduleDraftPersist();
+    }
+
+    function addExpenseRow() {
+      currentForm.expenses.push(createEmptyExpenseRow());
+      renderExpenseRows();
+      scheduleDraftPersist();
+    }
+
+    function removeExpenseRow(idx) {
+      if (currentForm.expenses.length <= 1) {
+        currentForm.expenses = [createEmptyExpenseRow()];
+      } else {
+        currentForm.expenses.splice(idx, 1);
+      }
+      renderExpenseRows();
+      updateDailySummaryCards();
+      scheduleDraftPersist();
+    }
+
+    /* ==================== দৈনিক সংরক্ষণ ও তালিকা ==================== */
+    async function saveDailyRecord() {
+      const dateStr = currentForm.date || getTodayIso();
+      const cleanedSales = currentForm.sales
+        .filter(function (r) {
+          return String(r.name || ``).trim() !== `` || toNum(r.sellPrice) > 0 || toNum(r.costPrice) > 0 || toNum(r.cashPaid) > 0 || toNum(r.dueAmount) > 0;
+        })
+        .map(function (r) {
+          return {
+            id: r.id,
+            productId: r.productId || ``,
+            name: String(r.name || ``).trim() || `অনির্ধারিত পণ্য`,
+            qty: Math.max(1, toNum(r.qty) || 1),
+            unitSell: toNum(r.unitSell),
+            unitCost: toNum(r.unitCost),
+            sellPrice: toNum(r.sellPrice),
+            costPrice: toNum(r.costPrice),
+            cashPaid: toNum(r.cashPaid),
+            dueAmount: toNum(r.dueAmount)
+          };
+        });
+
+      const cleanedExpenses = currentForm.expenses
+        .filter(function (e) {
+          return String(e.title || ``).trim() !== `` || toNum(e.amount) > 0;
+        })
+        .map(function (e) {
+          return {
+            id: e.id,
+            title: String(e.title || ``).trim() || `দৈনন্দিন খরচ`,
+            amount: toNum(e.amount)
+          };
+        });
+
+      const hasAnyData = toNum(currentForm.openingCash) > 0 ||
+        toNum(currentForm.prevDueCollected) > 0 ||
+        String(currentForm.note || ``).trim() !== `` ||
+        cleanedSales.length > 0 ||
+        cleanedExpenses.length > 0;
+
+      if (!hasAnyData) {
+        showToast(`সংরক্ষণের আগে অন্তত সকালের নগদ, বিক্রি বা খরচের তথ্য লিখুন।`, `warning`);
+        return;
+      }
+
+      const isUpdate = Boolean(appState.dailyRecords[dateStr]);
+      appState.dailyRecords[dateStr] = {
+        date: dateStr,
+        openingCash: toNum(currentForm.openingCash),
+        prevDueCollected: toNum(currentForm.prevDueCollected),
+        note: String(currentForm.note || ``).trim(),
+        sales: cleanedSales,
+        expenses: cleanedExpenses,
+        updatedAt: new Date().toISOString()
+      };
+      appState.draft = null;
+
+      await persistState(`দৈনিক হিসাব সংরক্ষিত`);
+      renderHeaderMeta();
+      refreshMonthDropdowns();
+      renderHistoryList();
+      updateDailyEditStatus();
+      showToast(`${formatBanglaDate(dateStr, false)}-এর হিসাব সফলভাবে ${isUpdate ? `আপডেট` : `সংরক্ষণ`} করা হয়েছে।`);
+    }
+
+    function clearDailyForm(notify) {
+      currentForm = {
+        date: getTodayIso(),
+        openingCash: ``,
+        prevDueCollected: ``,
+        note: ``,
+        sales: [createEmptySaleRow()],
+        expenses: [createEmptyExpenseRow()]
+      };
+      appState.draft = null;
+      populateDailyFormInputs();
+      persistState(`ফর্ম পরিষ্কার`);
+      if (notify) showToast(`দৈনিক হিসাবের ফর্ম পরিষ্কার করা হয়েছে।`);
+    }
+
+    function loadDayIntoForm(dateStr, silent) {
+      const rec = appState.dailyRecords[dateStr];
+      if (!rec) return;
+      currentForm = {
+        date: rec.date,
+        openingCash: rec.openingCash || ``,
+        prevDueCollected: rec.prevDueCollected || ``,
+        note: rec.note || ``,
+        sales: (rec.sales && rec.sales.length)
+          ? rec.sales.map(function (r) {
+              return {
+                id: r.id,
+                productId: r.productId || ``,
+                name: r.name,
+                qty: r.qty || 1,
+                unitSell: r.unitSell || (r.qty ? toNum(r.sellPrice) / r.qty : 0),
+                unitCost: r.unitCost || (r.qty ? toNum(r.costPrice) / r.qty : 0),
+                sellPrice: r.sellPrice,
+                costPrice: r.costPrice,
+                cashPaid: r.cashPaid,
+                dueAmount: r.dueAmount,
+                autoDue: false
+              };
+            })
+          : [createEmptySaleRow()],
+        expenses: (rec.expenses && rec.expenses.length)
+          ? rec.expenses.map(function (e) {
+              return { id: e.id, title: e.title, amount: e.amount };
+            })
+          : [createEmptyExpenseRow()]
+      };
+      populateDailyFormInputs();
+      switchTab(`daily`);
+      if (!silent) {
+        showToast(`${formatBanglaDate(dateStr, false)}-এর হিসাব ফর্মে লোড করা হয়েছে।`);
+      }
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    function deleteSavedDay(dateStr, btnEl) {
+      if (btnEl && btnEl.dataset.armed !== `true`) {
+        btnEl.dataset.armed = `true`;
+        btnEl.classList.add(`is-armed`);
+        btnEl.textContent = `নিশ্চিত?`;
+        setTimeout(function () {
+          if (btnEl && btnEl.dataset.armed === `true`) {
+            btnEl.dataset.armed = `false`;
+            btnEl.classList.remove(`is-armed`);
+            btnEl.textContent = `মুছুন`;
+          }
+        }, 3500);
+        return;
+      }
+      delete appState.dailyRecords[dateStr];
+      persistState(`হিসাব মুছে ফেলা হয়েছে`);
+      renderHeaderMeta();
+      refreshMonthDropdowns();
+      renderHistoryList();
+      updateDailyEditStatus();
+      showToast(`${formatBanglaDate(dateStr, false)}-এর হিসাব মুছে ফেলা হয়েছে।`);
+    }
+
+    function renderHistoryList() {
+      const container = document.getElementById(`history-list-container`);
+      if (!container) return;
+
+      const searchEl = document.getElementById(`history-search`);
+      const monthEl = document.getElementById(`history-month-filter`);
+      const q = (searchEl ? searchEl.value : ``).trim().toLowerCase();
+      const monthFilter = monthEl ? monthEl.value : ``;
+
+      const allDates = Object.keys(appState.dailyRecords).sort().reverse();
+      const filtered = allDates.filter(function (d) {
+        if (monthFilter && d.slice(0, 7) !== monthFilter) return false;
+        if (!q) return true;
+        const rec = appState.dailyRecords[d];
+        const salesText = (rec.sales || []).map(function (s) { return s.name; }).join(` `).toLowerCase();
+        const expText = (rec.expenses || []).map(function (e) { return e.title; }).join(` `).toLowerCase();
+        return d.includes(q) ||
+          formatBanglaDate(d, true).toLowerCase().includes(q) ||
+          String(rec.note || ``).toLowerCase().includes(q) ||
+          salesText.includes(q) ||
+          expText.includes(q);
+      });
+
+      if (allDates.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p><strong>এখনও কোনো দিনের হিসাব সংরক্ষিত হয়নি।</strong></p>
+            <p>ওপরের ফর্মে সকালের নগদ টাকা, পণ্য বিক্রি ও খরচ লিখে "হিসাব সংরক্ষণ করুন" বাটনে ক্লিক করুন।</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p>খোঁজার শর্ত অনুযায়ী কোনো সংরক্ষিত হিসাব পাওয়া যায়নি।</p>
+          </div>
+        `;
+        return;
+      }
+
+      const rowsHtml = filtered.map(function (d) {
+        const rec = appState.dailyRecords[d];
+        const s = computeRecordSummary(rec);
+        const profitBadge = s.estimatedProfit >= 0
+          ? `<span class="badge is-green">${formatMoney(s.estimatedProfit)}</span>`
+          : `<span class="badge is-red">${formatMoney(s.estimatedProfit)}</span>`;
+        const notePreview = rec.note ? `<div class="field-hint">${escapeHtml(rec.note)}</div>` : ``;
+        return `
+          <tr>
+            <td>
+              <strong>${formatBanglaDate(d, true)}</strong>
+              ${notePreview}
+            </td>
+            <td class="num">${formatNumber(s.totalPieces)} পিস</td>
+            <td class="num">
+              <strong>${formatMoney(s.totalSales)}</strong>
+              <div class="field-hint">নগদ ${formatMoney(s.totalCashSales)} | বাকি ${formatMoney(s.totalDueSales)}</div>
+            </td>
+            <td class="num">${formatMoney(s.totalCost)}</td>
+            <td class="num">${formatMoney(s.totalExpense)}</td>
+            <td class="num"><strong>${formatMoney(s.closingCash)}</strong></td>
+            <td class="num">${profitBadge}</td>
+            <td>
+              <div class="btn-row">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="loadDayIntoForm('${d}', false)">সম্পাদনা</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openDailyPrintPreview('${d}')">PDF</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="downloadSingleDayCsv('${d}')">CSV</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteSavedDay('${d}', this)">মুছুন</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join(``);
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ ও নোট</th>
+                <th class="num">পিস</th>
+                <th class="num">মোট বিক্রি</th>
+                <th class="num">ক্রয়মূল্য</th>
+                <th class="num">খরচ</th>
+                <th class="num">দিন শেষে নগদ</th>
+                <th class="num">আনুমানিক লাভ</th>
+                <th>ব্যবস্থাপনা</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* ==================== পণ্য তালিকা ==================== */
+    function refreshCategorySelects() {
+      const cats = appState.settings.categories && appState.settings.categories.length
+        ? appState.settings.categories
+        : DEFAULT_CATEGORIES;
+
+      const prodCat = document.getElementById(`prod-category`);
+      const filterCat = document.getElementById(`prod-filter-cat`);
+
+      if (prodCat) {
+        const prev = prodCat.value;
+        prodCat.innerHTML = cats.map(function (c) {
+          return `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`;
+        }).join(``) + `<option value="__custom__">+ নতুন ক্যাটাগরি লিখুন…</option>`;
+        if (prev && (cats.includes(prev) || prev === `__custom__`)) prodCat.value = prev;
+      }
+
+      if (filterCat) {
+        const prevF = filterCat.value;
+        filterCat.innerHTML = `<option value="">সব ক্যাটাগরি</option>` + cats.map(function (c) {
+          return `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`;
+        }).join(``);
+        if (prevF) filterCat.value = prevF;
+      }
+
+      refreshProductQuickLists();
+    }
+
+    function refreshProductQuickLists() {
+      const datalist = document.getElementById(`product-suggestions`);
+      const quickSel = document.getElementById(`quick-product-select`);
+      const sorted = appState.products.slice().sort(function (a, b) {
+        return a.name.localeCompare(b.name);
+      });
+
+      if (datalist) {
+        datalist.innerHTML = sorted.map(function (p) {
+          return `<option value="${escapeHtml(p.name)}">${escapeHtml(p.category)} — ${formatMoney(p.sellPrice)}</option>`;
+        }).join(``);
+      }
+
+      if (quickSel) {
+        const prev = quickSel.value;
+        quickSel.innerHTML = `<option value="">-- পণ্য বাছাই করুন (${formatNumber(sorted.length)}টি) --</option>` +
+          sorted.map(function (p) {
+            return `<option value="${p.id}">${escapeHtml(p.name)} (${escapeHtml(p.category)}) — বিক্রি ${formatMoney(p.sellPrice)}</option>`;
+          }).join(``);
+        if (prev) quickSel.value = prev;
+      }
+    }
+
+    function onProductCategoryChange() {
+      const sel = document.getElementById(`prod-category`);
+      const wrap = document.getElementById(`prod-custom-cat-wrap`);
+      if (!sel || !wrap) return;
+      wrap.classList.toggle(`hidden`, sel.value !== `__custom__`);
+    }
+
+    function updateProductMarginPreview() {
+      const costEl = document.getElementById(`prod-cost`);
+      const sellEl = document.getElementById(`prod-sell`);
+      const badge = document.getElementById(`prod-margin-preview`);
+      if (!badge) return;
+      const cost = toNum(costEl ? costEl.value : 0);
+      const sell = toNum(sellEl ? sellEl.value : 0);
+      const profit = sell - cost;
+      const pct = sell > 0 ? (profit / sell) * 100 : 0;
+      badge.classList.remove(`is-green`, `is-red`);
+      badge.classList.add(profit < 0 ? `is-red` : `is-green`);
+      badge.textContent = `প্রতি পিস আনুমানিক লাভ: ${formatMoney(profit)} (${formatNumber(pct)}%)`;
+    }
+
+    async function saveProduct() {
+      const catSel = document.getElementById(`prod-category`);
+      const customCatEl = document.getElementById(`prod-custom-category`);
+      const nameEl = document.getElementById(`prod-name`);
+      const costEl = document.getElementById(`prod-cost`);
+      const sellEl = document.getElementById(`prod-sell`);
+
+      let category = catSel ? catSel.value : `অন্যান্য`;
+      if (category === `__custom__`) {
+        category = (customCatEl ? customCatEl.value : ``).trim();
+        if (!category) {
+          showToast(`নতুন ক্যাটাগরির নাম লিখুন।`, `warning`);
+          return;
+        }
+        if (!appState.settings.categories.includes(category)) {
+          appState.settings.categories.push(category);
+        }
+      }
+
+      const name = (nameEl ? nameEl.value : ``).trim();
+      if (!name) {
+        showToast(`পণ্যের নাম লিখুন।`, `warning`);
+        return;
+      }
+
+      const costPrice = toNum(costEl ? costEl.value : 0);
+      const sellPrice = toNum(sellEl ? sellEl.value : 0);
+      if (sellPrice <= 0) {
+        showToast(`পণ্যের বিক্রয়মূল্য ০-এর বেশি হতে হবে।`, `warning`);
+        return;
+      }
+
+      if (editingProductId) {
+        const idx = appState.products.findIndex(function (p) { return p.id === editingProductId; });
+        if (idx !== -1) {
+          appState.products[idx] = {
+            id: editingProductId,
+            category: category,
+            name: name,
+            costPrice: costPrice,
+            sellPrice: sellPrice,
+            updatedAt: new Date().toISOString()
+          };
+        }
+        showToast(`"${name}" পণ্যের তথ্য আপডেট হয়েছে।`);
+        cancelProductEdit();
+      } else {
+        appState.products.push({
+          id: `p_` + Date.now().toString(36) + `_` + Math.random().toString(36).slice(2, 6),
+          category: category,
+          name: name,
+          costPrice: costPrice,
+          sellPrice: sellPrice,
+          updatedAt: new Date().toISOString()
+        });
+        if (nameEl) nameEl.value = ``;
+        if (costEl) costEl.value = ``;
+        if (sellEl) sellEl.value = ``;
+        if (customCatEl) customCatEl.value = ``;
+        updateProductMarginPreview();
+        showToast(`"${name}" পণ্য তালিকায় যোগ করা হয়েছে।`);
+      }
+
+      await persistState(`পণ্য তালিকা সংরক্ষিত`);
+      renderHeaderMeta();
+      refreshCategorySelects();
+      renderProductList();
+    }
+
+    function editProduct(prodId) {
+      const p = appState.products.find(function (item) { return item.id === prodId; });
+      if (!p) return;
+      editingProductId = prodId;
+
+      if (!appState.settings.categories.includes(p.category)) {
+        appState.settings.categories.push(p.category);
+        refreshCategorySelects();
+      }
+
+      const titleEl = document.getElementById(`product-form-title`);
+      const saveBtn = document.getElementById(`btn-save-product`);
+      const cancelBtn = document.getElementById(`btn-cancel-product-edit`);
+      const catSel = document.getElementById(`prod-category`);
+      const nameEl = document.getElementById(`prod-name`);
+      const costEl = document.getElementById(`prod-cost`);
+      const sellEl = document.getElementById(`prod-sell`);
+      const wrap = document.getElementById(`prod-custom-cat-wrap`);
+
+      if (titleEl) titleEl.textContent = `পণ্য সম্পাদনা করুন`;
+      if (saveBtn) saveBtn.textContent = `পরিবর্তন সংরক্ষণ করুন`;
+      if (cancelBtn) cancelBtn.classList.remove(`hidden`);
+      if (wrap) wrap.classList.add(`hidden`);
+      if (catSel) catSel.value = p.category;
+      if (nameEl) nameEl.value = p.name;
+      if (costEl) costEl.value = p.costPrice;
+      if (sellEl) sellEl.value = p.sellPrice;
+      updateProductMarginPreview();
+      window.scrollTo({ top: 0, behavior: `smooth` });
+    }
+
+    function cancelProductEdit() {
+      editingProductId = null;
+      const titleEl = document.getElementById(`product-form-title`);
+      const saveBtn = document.getElementById(`btn-save-product`);
+      const cancelBtn = document.getElementById(`btn-cancel-product-edit`);
+      const nameEl = document.getElementById(`prod-name`);
+      const costEl = document.getElementById(`prod-cost`);
+      const sellEl = document.getElementById(`prod-sell`);
+      const wrap = document.getElementById(`prod-custom-cat-wrap`);
+
+      if (titleEl) titleEl.textContent = `নতুন পণ্য যোগ করুন`;
+      if (saveBtn) saveBtn.textContent = `পণ্য যোগ করুন`;
+      if (cancelBtn) cancelBtn.classList.add(`hidden`);
+      if (wrap) wrap.classList.add(`hidden`);
+      if (nameEl) nameEl.value = ``;
+      if (costEl) costEl.value = ``;
+      if (sellEl) sellEl.value = ``;
+      updateProductMarginPreview();
+    }
+
+    function deleteProduct(prodId, btnEl) {
+      if (btnEl && btnEl.dataset.armed !== `true`) {
+        btnEl.dataset.armed = `true`;
+        btnEl.classList.add(`is-armed`);
+        btnEl.textContent = `নিশ্চিত?`;
+        setTimeout(function () {
+          if (btnEl && btnEl.dataset.armed === `true`) {
+            btnEl.dataset.armed = `false`;
+            btnEl.classList.remove(`is-armed`);
+            btnEl.textContent = `মুছুন`;
+          }
+        }, 3500);
+        return;
+      }
+      appState.products = appState.products.filter(function (p) { return p.id !== prodId; });
+      if (editingProductId === prodId) cancelProductEdit();
+      persistState(`পণ্য মুছে ফেলা হয়েছে`);
+      renderHeaderMeta();
+      refreshProductQuickLists();
+      renderProductList();
+      showToast(`পণ্যটি তালিকা থেকে মুছে ফেলা হয়েছে।`);
+    }
+
+    function quickSellProduct(prodId) {
+      const p = appState.products.find(function (item) { return item.id === prodId; });
+      if (!p) return;
+      switchTab(`daily`);
+      appendProductToDailySales(p, 1);
+    }
+
+    async function loadSampleGarments() {
+      const samples = [
+        { category: `শাড়ি`, name: `টাঙ্গাইল সুতি শাড়ি`, costPrice: 750, sellPrice: 1150 },
+        { category: `থ্রি-পিস`, name: `লন কটন থ্রি-পিস`, costPrice: 920, sellPrice: 1350 },
+        { category: `পাঞ্জাবি`, name: `কটন এমব্রয়ডারি পাঞ্জাবি`, costPrice: 850, sellPrice: 1290 },
+        { category: `শার্ট`, name: `ফর্মাল চেক শার্ট`, costPrice: 520, sellPrice: 850 },
+        { category: `প্যান্ট`, name: `ডেনিম জিন্স প্যান্ট`, costPrice: 680, sellPrice: 1050 },
+        { category: `বোরকা`, name: `দুবাই চেরি বোরকা`, costPrice: 1100, sellPrice: 1650 }
+      ];
+      let added = 0;
+      samples.forEach(function (s) {
+        const exists = appState.products.some(function (p) {
+          return p.name.toLowerCase() === s.name.toLowerCase();
+        });
+        if (!exists) {
+          appState.products.push({
+            id: `p_` + Date.now().toString(36) + `_` + Math.random().toString(36).slice(2, 6) + added,
+            category: s.category,
+            name: s.name,
+            costPrice: s.costPrice,
+            sellPrice: s.sellPrice,
+            updatedAt: new Date().toISOString()
+          });
+          added += 1;
+        }
+      });
+      await persistState(`নমুনা পণ্য যোগ হয়েছে`);
+      renderHeaderMeta();
+      refreshCategorySelects();
+      renderProductList();
+      showToast(added > 0 ? `${formatNumber(added)}টি নমুনা কাপড়ের পণ্য যোগ করা হয়েছে।` : `নমুনা পণ্যগুলো আগে থেকেই তালিকায় রয়েছে।`);
+    }
+
+    function renderProductList() {
+      const container = document.getElementById(`product-list-container`);
+      if (!container) return;
+
+      const searchEl = document.getElementById(`prod-search`);
+      const catEl = document.getElementById(`prod-filter-cat`);
+      const q = (searchEl ? searchEl.value : ``).trim().toLowerCase();
+      const catFilter = catEl ? catEl.value : ``;
+
+      if (appState.products.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p><strong>পণ্য তালিকায় এখনও কোনো কাপড় যোগ করা হয়নি।</strong></p>
+            <p>ওপরের ফর্মে আপনার দোকানের পণ্য যোগ করুন অথবা দ্রুত শুরু করতে "নমুনা কাপড়ের তালিকা যোগ করুন" বাটনে ক্লিক করুন।</p>
+          </div>
+        `;
+        return;
+      }
+
+      const filtered = appState.products.filter(function (p) {
+        if (catFilter && p.category !== catFilter) return false;
+        if (q && !p.name.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p>ফিল্টার অনুযায়ী কোনো পণ্য পাওয়া যায়নি।</p>
+          </div>
+        `;
+        return;
+      }
+
+      const rowsHtml = filtered.map(function (p) {
+        const profit = toNum(p.sellPrice) - toNum(p.costPrice);
+        const pct = toNum(p.sellPrice) > 0 ? (profit / toNum(p.sellPrice)) * 100 : 0;
+        const badgeCls = profit >= 0 ? `badge is-green` : `badge is-red`;
+        return `
+          <tr>
+            <td><span class="badge">${escapeHtml(p.category)}</span></td>
+            <td><strong>${escapeHtml(p.name)}</strong></td>
+            <td class="num">${formatMoney(p.costPrice)}</td>
+            <td class="num"><strong>${formatMoney(p.sellPrice)}</strong></td>
+            <td class="num"><span class="${badgeCls}">${formatMoney(profit)} (${formatNumber(pct)}%)</span></td>
+            <td>
+              <div class="btn-row">
+                <button type="button" class="btn btn-outline btn-sm" onclick="quickSellProduct('${p.id}')">+ বিক্রিতে যোগ</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="editProduct('${p.id}')">সম্পাদনা</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}', this)">মুছুন</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join(``);
+
+      container.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ক্যাটাগরি</th>
+                <th>পণ্যের নাম</th>
+                <th class="num">ক্রয়মূল্য</th>
+                <th class="num">বিক্রয়মূল্য</th>
+                <th class="num">প্রতি পিস লাভ</th>
+                <th>ব্যবস্থাপনা</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* ==================== মাসিক রিপোর্ট ==================== */
+    function getAvailableMonths() {
+      const set = new Set();
+      Object.keys(appState.dailyRecords).forEach(function (d) {
+        if (d.length >= 7) set.add(d.slice(0, 7));
+      });
+      return Array.from(set).sort().reverse();
+    }
+
+    function refreshMonthDropdowns() {
+      const months = getAvailableMonths();
+      const histMonth = document.getElementById(`history-month-filter`);
+      if (histMonth) {
+        const prev = histMonth.value;
+        histMonth.innerHTML = `<option value="">সব মাস</option>` + months.map(function (m) {
+          return `<option value="${m}">${formatBanglaMonth(m)}</option>`;
+        }).join(``);
+        if (prev && months.includes(prev)) histMonth.value = prev;
+      }
+
+      const chipsEl = document.getElementById(`available-month-chips`);
+      const reportMonthInput = document.getElementById(`report-month`);
+      const selected = reportMonthInput ? reportMonthInput.value : getCurrentMonthIso();
+      if (chipsEl) {
+        if (months.length === 0) {
+          chipsEl.innerHTML = `<span class="field-hint">এখনও কোনো মাসের সংরক্ষিত হিসাব নেই</span>`;
+        } else {
+          chipsEl.innerHTML = months.map(function (m) {
+            const activeStyle = m === selected ? `background: var(--primary); color: var(--on-primary);` : ``;
+            return `<button type="button" class="btn btn-secondary btn-sm" style="${activeStyle}" onclick="selectReportMonth('${m}')">${formatBanglaMonth(m)}</button>`;
+          }).join(``);
+        }
+      }
+    }
+
+    function selectReportMonth(ym) {
+      const input = document.getElementById(`report-month`);
+      if (input) input.value = ym;
+      renderMonthlyReport();
+    }
+
+    function computeMonthlyData(ym) {
+      const dates = Object.keys(appState.dailyRecords)
+        .filter(function (d) { return d.slice(0, 7) === ym; })
+        .sort();
+
+      let totalSales = 0;
+      let cashSales = 0;
+      let dueSales = 0;
+      let dueCollected = 0;
+      let totalCost = 0;
+      let totalExpense = 0;
+      let totalPieces = 0;
+
+      const productMap = {};
+      const dayRows = [];
+
+      dates.forEach(function (d) {
+        const rec = appState.dailyRecords[d];
+        const s = computeRecordSummary(rec);
+        totalSales += s.totalSales;
+        cashSales += s.totalCashSales;
+        dueSales += s.totalDueSales;
+        dueCollected += s.prevDueCollected;
+        totalCost += s.totalCost;
+        totalExpense += s.totalExpense;
+        totalPieces += s.totalPieces;
+
+        dayRows.push({ date: d, record: rec, summary: s });
+
+        (rec.sales || []).forEach(function (item) {
+          const key = String(item.name || `অনির্ধারিত পণ্য`).trim();
+          if (!productMap[key]) {
+            productMap[key] = { name: key, qty: 0, revenue: 0, cost: 0 };
+          }
+          productMap[key].qty += Math.max(0, toNum(item.qty));
+          productMap[key].revenue += toNum(item.sellPrice);
+          productMap[key].cost += toNum(item.costPrice);
+        });
+      });
+
+      const estimatedProfit = totalSales - totalCost - totalExpense;
+      const topProducts = Object.values(productMap).sort(function (a, b) {
+        if (b.qty !== a.qty) return b.qty - a.qty;
+        return b.revenue - a.revenue;
+      });
+
+      return {
+        month: ym,
+        daysCount: dates.length,
+        totalSales: totalSales,
+        cashSales: cashSales,
+        dueSales: dueSales,
+        dueCollected: dueCollected,
+        totalCost: totalCost,
+        totalExpense: totalExpense,
+        estimatedProfit: estimatedProfit,
+        totalPieces: totalPieces,
+        topProducts: topProducts,
+        dayRows: dayRows
+      };
+    }
+
+    function renderMonthlyReport() {
+      const monthInput = document.getElementById(`report-month`);
+      const ym = (monthInput && monthInput.value) ? monthInput.value : getCurrentMonthIso();
+      if (monthInput && !monthInput.value) monthInput.value = ym;
+
+      refreshMonthDropdowns();
+      const data = computeMonthlyData(ym);
+
+      const setTxt = function (id, val) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      };
+
+      setTxt(`mon-total-sales`, formatMoney(data.totalSales));
+      setTxt(`mon-days-count`, `${formatNumber(data.daysCount)} দিনের হিসাব`);
+      setTxt(`mon-cash-sales`, formatMoney(data.cashSales));
+      setTxt(`mon-due-sales`, formatMoney(data.dueSales));
+      setTxt(`mon-due-collected`, formatMoney(data.dueCollected));
+      setTxt(`mon-total-cost`, formatMoney(data.totalCost));
+      setTxt(`mon-total-expense`, formatMoney(data.totalExpense));
+      setTxt(`mon-est-profit`, formatMoney(data.estimatedProfit));
+      setTxt(`mon-total-pieces`, `${formatNumber(data.totalPieces)} পিস`);
+
+      const marginPct = data.totalSales > 0 ? (data.estimatedProfit / data.totalSales) * 100 : 0;
+      setTxt(`mon-profit-margin`, data.totalSales > 0
+        ? `লাভের হার: ${formatNumber(marginPct)}%`
+        : `মোট বিক্রি − ক্রয়মূল্য − খরচ`);
+
+      const profitCard = document.getElementById(`mon-profit-card`);
+      if (profitCard) {
+        profitCard.classList.toggle(`is-loss`, data.estimatedProfit < 0);
+        profitCard.classList.toggle(`is-leaf-highlight`, data.estimatedProfit >= 0);
+      }
+
+      // Top Products
+      const topEl = document.getElementById(`monthly-top-products`);
+      if (topEl) {
+        if (data.topProducts.length === 0) {
+          topEl.innerHTML = `<div class="empty-state"><p>এই মাসে কোনো পণ্য বিক্রির তথ্য নেই।</p></div>`;
+        } else {
+          const maxQty = Math.max(1, data.topProducts[0].qty);
+          topEl.innerHTML = `<div class="rank-list">` + data.topProducts.slice(0, 8).map(function (tp, idx) {
+            const pct = Math.max(6, Math.round((tp.qty / maxQty) * 100));
+            const profit = tp.revenue - tp.cost;
+            return `
+              <div class="rank-item">
+                <div class="rank-top">
+                  <span>${toDisplayDigits(idx + 1)}. ${escapeHtml(tp.name)}</span>
+                  <span>${formatNumber(tp.qty)} পিস • ${formatMoney(tp.revenue)}</span>
+                </div>
+                <div class="rank-bar-track">
+                  <div class="rank-bar-fill" style="width: ${pct}%;"></div>
+                </div>
+                <div class="field-hint">ক্রয়মূল্য: ${formatMoney(tp.cost)} | পণ্য লাভ: ${formatMoney(profit)}</div>
+              </div>
+            `;
+          }).join(``) + `</div>`;
+        }
+      }
+
+      // SVG Daily Bar Chart
+      const chartEl = document.getElementById(`monthly-chart-container`);
+      if (chartEl) {
+        if (data.dayRows.length === 0) {
+          chartEl.innerHTML = `<div class="empty-state"><p>গ্রাফ দেখানোর জন্য এই মাসে কোনো সংরক্ষিত দিন নেই।</p></div>`;
+        } else {
+          const maxVal = Math.max(1, data.dayRows.reduce(function (mx, r) {
+            return Math.max(mx, r.summary.totalSales, r.summary.totalExpense);
+          }, 0));
+          const w = 520;
+          const h = 210;
+          const padLeft = 10;
+          const padRight = 10;
+          const padTop = 16;
+          const padBot = 32;
+          const plotW = w - padLeft - padRight;
+          const plotH = h - padTop - padBot;
+          const groupW = plotW / data.dayRows.length;
+          const barW = Math.min(18, Math.max(4, groupW * 0.34));
+
+          const barsSvg = data.dayRows.map(function (r, idx) {
+            const xCenter = padLeft + groupW * idx + groupW / 2;
+            const salesH = (r.summary.totalSales / maxVal) * plotH;
+            const expH = (r.summary.totalExpense / maxVal) * plotH;
+            const dayNum = r.date.slice(8, 10);
+            const showLabel = data.dayRows.length <= 16 || idx % 2 === 0;
+            return `
+              <g>
+                <title>${formatBanglaDate(r.date, false)} — বিক্রি: ${formatMoney(r.summary.totalSales)}, খরচ: ${formatMoney(r.summary.totalExpense)}</title>
+                <rect x="${xCenter - barW - 1}" y="${padTop + plotH - salesH}" width="${barW}" height="${Math.max(2, salesH)}" rx="3" fill="var(--data-1)"></rect>
+                <rect x="${xCenter + 1}" y="${padTop + plotH - expH}" width="${barW}" height="${Math.max(2, expH)}" rx="3" fill="var(--data-3)"></rect>
+                ${showLabel ? `<text x="${xCenter}" y="${h - 10}" text-anchor="middle" font-size="10" fill="var(--on-surface-variant)">${toDisplayDigits(Number(dayNum))}</text>` : ``}
+              </g>
+            `;
+          }).join(``);
+
+          chartEl.innerHTML = `
+            <svg viewBox="0 0 ${w} ${h}" width="100%" height="210" role="img" aria-label="মাসের দিনভিত্তিক বিক্রি ও খরচের চার্ট">
+              <line x1="${padLeft}" y1="${padTop + plotH}" x2="${w - padRight}" y2="${padTop + plotH}" stroke="var(--outline-variant)" stroke-width="1"/>
+              <line x1="${padLeft}" y1="${padTop + plotH * 0.5}" x2="${w - padRight}" y2="${padTop + plotH * 0.5}" stroke="var(--outline-variant)" stroke-dasharray="3 3" stroke-width="1"/>
+              <line x1="${padLeft}" y1="${padTop}" x2="${w - padRight}" y2="${padTop}" stroke="var(--outline-variant)" stroke-dasharray="3 3" stroke-width="1"/>
+              ${barsSvg}
+            </svg>
+          `;
+        }
+      }
+
+      // Day-by-Day Table
+      const tableEl = document.getElementById(`monthly-days-table`);
+      if (tableEl) {
+        if (data.dayRows.length === 0) {
+          tableEl.innerHTML = `<div class="empty-state"><p>${formatBanglaMonth(ym)} মাসে এখনও কোনো হিসাব সংরক্ষিত হয়নি।</p></div>`;
+        } else {
+          const bodyHtml = data.dayRows.map(function (r) {
+            const s = r.summary;
+            const pCls = s.estimatedProfit >= 0 ? `badge is-green` : `badge is-red`;
+            return `
+              <tr>
+                <td><strong>${formatBanglaDate(r.date, true)}</strong></td>
+                <td class="num">${formatNumber(s.totalPieces)}</td>
+                <td class="num"><strong>${formatMoney(s.totalSales)}</strong></td>
+                <td class="num">${formatMoney(s.totalCashSales)}</td>
+                <td class="num">${formatMoney(s.totalDueSales)}</td>
+                <td class="num">${formatMoney(s.prevDueCollected)}</td>
+                <td class="num">${formatMoney(s.totalCost)}</td>
+                <td class="num">${formatMoney(s.totalExpense)}</td>
+                <td class="num"><strong>${formatMoney(s.closingCash)}</strong></td>
+                <td class="num"><span class="${pCls}">${formatMoney(s.estimatedProfit)}</span></td>
+                <td>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="loadDayIntoForm('${r.date}', false)">সম্পাদনা</button>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="openDailyPrintPreview('${r.date}')">PDF</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join(``);
+
+          tableEl.innerHTML = `
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>তারিখ</th>
+                    <th class="num">পিস</th>
+                    <th class="num">মোট বিক্রি</th>
+                    <th class="num">নগদ</th>
+                    <th class="num">বাকি</th>
+                    <th class="num">বাকি আদায়</th>
+                    <th class="num">ক্রয়মূল্য</th>
+                    <th class="num">খরচ</th>
+                    <th class="num">দিন শেষে নগদ</th>
+                    <th class="num">লাভ</th>
+                    <th>অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody>${bodyHtml}</tbody>
+                <tfoot>
+                  <tr>
+                    <td>মোট (${formatNumber(data.daysCount)} দিন)</td>
+                    <td class="num">${formatNumber(data.totalPieces)}</td>
+                    <td class="num">${formatMoney(data.totalSales)}</td>
+                    <td class="num">${formatMoney(data.cashSales)}</td>
+                    <td class="num">${formatMoney(data.dueSales)}</td>
+                    <td class="num">${formatMoney(data.dueCollected)}</td>
+                    <td class="num">${formatMoney(data.totalCost)}</td>
+                    <td class="num">${formatMoney(data.totalExpense)}</td>
+                    <td class="num">—</td>
+                    <td class="num">${formatMoney(data.estimatedProfit)}</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          `;
+        }
+      }
+    }
+
+    /* ==================== পিডিএফ (PDF) ও প্রিন্ট প্রিভিউ ==================== */
+    function buildShopPrintHeaderHtml(reportTitle, periodText) {
+      const st = appState.settings;
+      const contactParts = [];
+      if (st.ownerName) contactParts.push(`প্রোঃ ${escapeHtml(st.ownerName)}`);
+      if (st.phone) contactParts.push(`মোবাইল: ${escapeHtml(st.phone)}`);
+      if (st.address) contactParts.push(escapeHtml(st.address));
+
+      return `
+        <div class="print-header">
+          <div>
+            <h2 class="print-shop-name">${escapeHtml(st.shopName || `কাপড়ের দোকানের হিসাবখাতা`)}</h2>
+            ${st.shopSub ? `<div class="field-hint">${escapeHtml(st.shopSub)}</div>` : ``}
+            ${contactParts.length ? `<div class="field-hint">${contactParts.join(` | `)}</div>` : ``}
+          </div>
+          <div style="text-align: right;">
+            <strong style="font-size: 1.05rem;">${escapeHtml(reportTitle)}</strong>
+            <div class="field-hint">${escapeHtml(periodText)}</div>
+            <div class="field-hint">প্রিন্টের তারিখ: ${formatBanglaDate(getTodayIso(), false)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openDailyPrintPreview(dateStrOrNull) {
+      const rec = dateStrOrNull ? appState.dailyRecords[dateStrOrNull] : currentForm;
+      if (!rec) {
+        showToast(`এই তারিখের হিসাব পাওয়া যায়নি।`, `warning`);
+        return;
+      }
+      const s = computeRecordSummary(rec);
+      const salesList = (rec.sales || []).filter(function (r) {
+        return String(r.name || ``).trim() !== `` || toNum(r.sellPrice) > 0;
+      });
+      const expList = (rec.expenses || []).filter(function (e) {
+        return String(e.title || ``).trim() !== `` || toNum(e.amount) > 0;
+      });
+
+      const salesTableRows = salesList.length
+        ? salesList.map(function (r, idx) {
+            const p = toNum(r.sellPrice) - toNum(r.costPrice);
+            return `
+              <tr>
+                <td>${toDisplayDigits(idx + 1)}</td>
+                <td>${escapeHtml(r.name || `পণ্য`)}</td>
+                <td class="num">${formatNumber(r.qty)}</td>
+                <td class="num">${formatMoney(r.sellPrice)}</td>
+                <td class="num">${formatMoney(r.costPrice)}</td>
+                <td class="num">${formatMoney(r.cashPaid)}</td>
+                <td class="num">${formatMoney(r.dueAmount)}</td>
+                <td class="num">${formatMoney(p)}</td>
+              </tr>
+            `;
+          }).join(``)
+        : `<tr><td colspan="8" style="text-align: center;">কোনো পণ্য বিক্রির এন্ট্রি নেই</td></tr>`;
+
+      const expTableRows = expList.length
+        ? expList.map(function (e, idx) {
+            return `
+              <tr>
+                <td>${toDisplayDigits(idx + 1)}</td>
+                <td>${escapeHtml(e.title || `দৈনন্দিন খরচ`)}</td>
+                <td class="num">${formatMoney(e.amount)}</td>
+              </tr>
+            `;
+          }).join(``)
+        : `<tr><td colspan="3" style="text-align: center;">কোনো খরচের এন্ট্রি নেই</td></tr>`;
+
+      const sheet = document.getElementById(`print-sheet`);
+      const overlay = document.getElementById(`print-overlay`);
+      if (!sheet || !overlay) return;
+
+      sheet.innerHTML = `
+        ${buildShopPrintHeaderHtml(`দৈনিক হিসাব প্রতিবেদন`, formatBanglaDate(rec.date || getTodayIso(), true))}
+
+        <div class="print-summary-grid">
+          <div class="print-stat"><div class="print-stat-label">সকালের নগদ</div><div class="print-stat-val">${formatMoney(s.openingCash)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">মোট বিক্রি (${formatNumber(s.totalPieces)} পিস)</div><div class="print-stat-val">${formatMoney(s.totalSales)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">নগদ বিক্রি</div><div class="print-stat-val">${formatMoney(s.totalCashSales)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">বাকি বিক্রি</div><div class="print-stat-val">${formatMoney(s.totalDueSales)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">আগের বাকি আদায়</div><div class="print-stat-val">${formatMoney(s.prevDueCollected)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">মোট ক্রয়মূল্য</div><div class="print-stat-val">${formatMoney(s.totalCost)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">মোট খরচ</div><div class="print-stat-val">${formatMoney(s.totalExpense)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">দিন শেষে নগদ</div><div class="print-stat-val">${formatMoney(s.closingCash)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">আনুমানিক লাভ</div><div class="print-stat-val">${formatMoney(s.estimatedProfit)}</div></div>
+        </div>
+
+        ${rec.note ? `<p style="margin: 0 0 var(--space-md);"><strong>নোট:</strong> ${escapeHtml(rec.note)}</p>` : ``}
+
+        <h3 style="margin: 0 0 var(--space-xs);">পণ্য বিক্রির বিবরণ</h3>
+        <div class="table-wrap" style="margin-bottom: var(--space-lg);">
+          <table>
+            <thead>
+              <tr>
+                <th>ক্রম</th>
+                <th>পণ্যের নাম</th>
+                <th class="num">পিস</th>
+                <th class="num">বিক্রয়মূল্য</th>
+                <th class="num">ক্রয়মূল্য</th>
+                <th class="num">নগদ</th>
+                <th class="num">বাকি</th>
+                <th class="num">লাভ</th>
+              </tr>
+            </thead>
+            <tbody>${salesTableRows}</tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">মোট</td>
+                <td class="num">${formatNumber(s.totalPieces)}</td>
+                <td class="num">${formatMoney(s.totalSales)}</td>
+                <td class="num">${formatMoney(s.totalCost)}</td>
+                <td class="num">${formatMoney(s.totalCashSales)}</td>
+                <td class="num">${formatMoney(s.totalDueSales)}</td>
+                <td class="num">${formatMoney(s.totalSales - s.totalCost)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <h3 style="margin: 0 0 var(--space-xs);">দৈনন্দিন খরচের বিবরণ</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ক্রম</th>
+                <th>খরচের বিবরণ</th>
+                <th class="num">পরিমাণ</th>
+              </tr>
+            </thead>
+            <tbody>${expTableRows}</tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">মোট খরচ</td>
+                <td class="num">${formatMoney(s.totalExpense)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="print-signatures">
+          <div class="sig-line">হিসাবরক্ষকের স্বাক্ষর</div>
+          <div class="sig-line">দোকান মালিকের স্বাক্ষর</div>
+        </div>
+      `;
+
+      lastPrintableFilename = `daily-hisab-${rec.date || getTodayIso()}.txt`;
+      lastPrintableText = [
+        `${appState.settings.shopName} — দৈনিক হিসাব (${rec.date})`,
+        `========================================`,
+        `সকালের নগদ: ${s.openingCash}`,
+        `আগের বাকি আদায়: ${s.prevDueCollected}`,
+        `মোট বিক্রি: ${s.totalSales} (নগদ: ${s.totalCashSales}, বাকি: ${s.totalDueSales})`,
+        `মোট ক্রয়মূল্য: ${s.totalCost}`,
+        `মোট খরচ: ${s.totalExpense}`,
+        `দিন শেষে নগদ: ${s.closingCash}`,
+        `আনুমানিক লাভ: ${s.estimatedProfit}`,
+        rec.note ? `নোট: ${rec.note}` : ``,
+        ``,
+        `বিক্রির তালিকা:`,
+        ...salesList.map(function (r, i) {
+          return `${i + 1}. ${r.name} | পিস: ${r.qty} | বিক্রি: ${r.sellPrice} | ক্রয়: ${r.costPrice} | নগদ: ${r.cashPaid} | বাকি: ${r.dueAmount}`;
+        }),
+        ``,
+        `খরচের তালিকা:`,
+        ...expList.map(function (e, i) {
+          return `${i + 1}. ${e.title || 'খরচ'} : ${e.amount}`;
+        })
+      ].join(`\n`);
+
+      overlay.classList.add(`is-open`);
+    }
+
+    function openMonthlyPrintPreview() {
+      const monthInput = document.getElementById(`report-month`);
+      const ym = (monthInput && monthInput.value) ? monthInput.value : getCurrentMonthIso();
+      const data = computeMonthlyData(ym);
+
+      const sheet = document.getElementById(`print-sheet`);
+      const overlay = document.getElementById(`print-overlay`);
+      if (!sheet || !overlay) return;
+
+      const dayRowsHtml = data.dayRows.length
+        ? data.dayRows.map(function (r) {
+            const s = r.summary;
+            return `
+              <tr>
+                <td>${formatBanglaDate(r.date, false)}</td>
+                <td class="num">${formatNumber(s.totalPieces)}</td>
+                <td class="num">${formatMoney(s.totalSales)}</td>
+                <td class="num">${formatMoney(s.totalCashSales)}</td>
+                <td class="num">${formatMoney(s.totalDueSales)}</td>
+                <td class="num">${formatMoney(s.prevDueCollected)}</td>
+                <td class="num">${formatMoney(s.totalCost)}</td>
+                <td class="num">${formatMoney(s.totalExpense)}</td>
+                <td class="num">${formatMoney(s.closingCash)}</td>
+                <td class="num">${formatMoney(s.estimatedProfit)}</td>
+              </tr>
+            `;
+          }).join(``)
+        : `<tr><td colspan="10" style="text-align: center;">এই মাসে কোনো সংরক্ষিত হিসাব নেই</td></tr>`;
+
+      const topRowsHtml = data.topProducts.length
+        ? data.topProducts.slice(0, 10).map(function (tp, idx) {
+            return `
+              <tr>
+                <td>${toDisplayDigits(idx + 1)}</td>
+                <td>${escapeHtml(tp.name)}</td>
+                <td class="num">${formatNumber(tp.qty)} পিস</td>
+                <td class="num">${formatMoney(tp.revenue)}</td>
+                <td class="num">${formatMoney(tp.cost)}</td>
+                <td class="num">${formatMoney(tp.revenue - tp.cost)}</td>
+              </tr>
+            `;
+          }).join(``)
+        : `<tr><td colspan="6" style="text-align: center;">কোনো পণ্য বিক্রির তথ্য নেই</td></tr>`;
+
+      sheet.innerHTML = `
+        ${buildShopPrintHeaderHtml(`মাসিক হিসাব প্রতিবেদন`, formatBanglaMonth(ym))}
+
+        <div class="print-summary-grid">
+          <div class="print-stat"><div class="print-stat-label">মোট দিন</div><div class="print-stat-val">${formatNumber(data.daysCount)} দিন</div></div>
+          <div class="print-stat"><div class="print-stat-label">মোট বিক্রি</div><div class="print-stat-val">${formatMoney(data.totalSales)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">নগদ বিক্রি</div><div class="print-stat-val">${formatMoney(data.cashSales)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">বাকি বিক্রি</div><div class="print-stat-val">${formatMoney(data.dueSales)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">মোট বাকি আদায়</div><div class="print-stat-val">${formatMoney(data.dueCollected)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">মোট ক্রয়মূল্য</div><div class="print-stat-val">${formatMoney(data.totalCost)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">মোট খরচ</div><div class="print-stat-val">${formatMoney(data.totalExpense)}</div></div>
+          <div class="print-stat"><div class="print-stat-label">বিক্রি হওয়া মোট পিস</div><div class="print-stat-val">${formatNumber(data.totalPieces)} পিস</div></div>
+          <div class="print-stat"><div class="print-stat-label">আনুমানিক মাসিক লাভ</div><div class="print-stat-val">${formatMoney(data.estimatedProfit)}</div></div>
+        </div>
+
+        <h3 style="margin: 0 0 var(--space-xs);">দিনভিত্তিক হিসাব তালিকা</h3>
+        <div class="table-wrap" style="margin-bottom: var(--space-lg);">
+          <table>
+            <thead>
+              <tr>
+                <th>তারিখ</th>
+                <th class="num">পিস</th>
+                <th class="num">মোট বিক্রি</th>
+                <th class="num">নগদ</th>
+                <th class="num">বাকি</th>
+                <th class="num">বাকি আদায়</th>
+                <th class="num">ক্রয়মূল্য</th>
+                <th class="num">খরচ</th>
+                <th class="num">দিন শেষে নগদ</th>
+                <th class="num">লাভ</th>
+              </tr>
+            </thead>
+            <tbody>${dayRowsHtml}</tbody>
+            <tfoot>
+              <tr>
+                <td>মোট</td>
+                <td class="num">${formatNumber(data.totalPieces)}</td>
+                <td class="num">${formatMoney(data.totalSales)}</td>
+                <td class="num">${formatMoney(data.cashSales)}</td>
+                <td class="num">${formatMoney(data.dueSales)}</td>
+                <td class="num">${formatMoney(data.dueCollected)}</td>
+                <td class="num">${formatMoney(data.totalCost)}</td>
+                <td class="num">${formatMoney(data.totalExpense)}</td>
+                <td class="num">—</td>
+                <td class="num">${formatMoney(data.estimatedProfit)}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <h3 style="margin: 0 0 var(--space-xs);">সবচেয়ে বেশি বিক্রি হওয়া পণ্য</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ক্রম</th>
+                <th>পণ্যের নাম</th>
+                <th class="num">বিক্রিত পরিমাণ</th>
+                <th class="num">মোট বিক্রি</th>
+                <th class="num">ক্রয়মূল্য</th>
+                <th class="num">পণ্য লাভ</th>
+              </tr>
+            </thead>
+            <tbody>${topRowsHtml}</tbody>
+          </table>
+        </div>
+
+        <div class="print-signatures">
+          <div class="sig-line">হিসাবরক্ষকের স্বাক্ষর</div>
+          <div class="sig-line">দোকান মালিকের স্বাক্ষর</div>
+        </div>
+      `;
+
+      lastPrintableFilename = `monthly-hisab-${ym}.txt`;
+      lastPrintableText = [
+        `${appState.settings.shopName} — মাসিক হিসাব (${ym})`,
+        `========================================`,
+        `মোট দিন: ${data.daysCount}`,
+        `মোট বিক্রি: ${data.totalSales} (নগদ: ${data.cashSales}, বাকি: ${data.dueSales})`,
+        `মোট বাকি আদায়: ${data.dueCollected}`,
+        `মোট ক্রয়মূল্য: ${data.totalCost}`,
+        `মোট খরচ: ${data.totalExpense}`,
+        `মোট পিস: ${data.totalPieces}`,
+        `আনুমানিক লাভ: ${data.estimatedProfit}`
+      ].join(`\n`);
+
+      overlay.classList.add(`is-open`);
+    }
+
+    function closePrintPreview() {
+      const overlay = document.getElementById(`print-overlay`);
+      if (overlay) overlay.classList.remove(`is-open`);
+    }
+
+    function triggerBrowserPrint() {
+      window.print();
+    }
+
+    function downloadPrintableTextReport() {
+      triggerDownload(lastPrintableText, `text/plain`, lastPrintableFilename);
+    }
+
+    /* ==================== ফাইল ডাউনলোড (JSON & CSV) ==================== */
+    function triggerDownload(content, contentType, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: contentType,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        showToast(`${filename} ডাউনলোড শুরু হয়েছে।`);
+        return;
+      }
+      const blob = new Blob([content], { type: `${contentType};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`${filename} ডাউনলোড হয়েছে।`);
+    }
+
+    function csvEscape(val) {
+      const s = String(val === undefined || val === null ? `` : val);
+      if (s.includes(`,`) || s.includes(`"`) || s.includes(`\n`)) {
+        return `"${s.replace(/"/g, `""`)}"`;
+      }
+      return s;
+    }
+
+    function buildCsvFromDates(dates) {
+      const header = [
+        `তারিখ`,
+        `সকালের নগদ`,
+        `আগের বাকি আদায়`,
+        `মোট পিস`,
+        `মোট বিক্রি`,
+        `নগদ বিক্রি`,
+        `বাকি বিক্রি`,
+        `মোট ক্রয়মূল্য`,
+        `মোট খরচ`,
+        `দিন শেষে নগদ`,
+        `আনুমানিক লাভ`,
+        `পণ্যের বিবরণ`,
+        `খরচের বিবরণ`,
+        `নোট`
+      ].map(csvEscape).join(`,`);
+
+      const lines = dates.map(function (d) {
+        const rec = appState.dailyRecords[d];
+        const s = computeRecordSummary(rec);
+        const salesText = (rec.sales || []).map(function (item) {
+          return `${item.name} (${item.qty}পিস: বিক্রি ${item.sellPrice}, ক্রয় ${item.costPrice}, নগদ ${item.cashPaid}, বাকি ${item.dueAmount})`;
+        }).join(` | `);
+        const expText = (rec.expenses || []).map(function (e) {
+          return `${e.title || 'খরচ'}: ${e.amount}`;
+        }).join(` | `);
+
+        return [
+          rec.date,
+          s.openingCash,
+          s.prevDueCollected,
+          s.totalPieces,
+          s.totalSales,
+          s.totalCashSales,
+          s.totalDueSales,
+          s.totalCost,
+          s.totalExpense,
+          s.closingCash,
+          s.estimatedProfit,
+          salesText,
+          expText,
+          rec.note || ``
+        ].map(csvEscape).join(`,`);
+      });
+
+      return `\uFEFF` + [header, ...lines].join(`\n`);
+    }
+
+    function downloadAllDaysCsv() {
+      const dates = Object.keys(appState.dailyRecords).sort();
+      if (dates.length === 0) {
+        showToast(`ডাউনলোড করার মতো কোনো সংরক্ষিত দিনের হিসাব নেই।`, `warning`);
+        return;
+      }
+      triggerDownload(buildCsvFromDates(dates), `text/csv`, `kapor-hisab-all-days-${getTodayIso()}.csv`);
+    }
+
+    function downloadSingleDayCsv(dateStr) {
+      if (!appState.dailyRecords[dateStr]) {
+        showToast(`${formatBanglaDate(dateStr, false)}-এর কোনো সংরক্ষিত হিসাব নেই।`, `warning`);
+        return;
+      }
+      triggerDownload(buildCsvFromDates([dateStr]), `text/csv`, `kapor-hisab-${dateStr}.csv`);
+    }
+
+    function downloadPickedDayCsv() {
+      const el = document.getElementById(`csv-day-pick`);
+      const d = el ? el.value : ``;
+      if (!d) {
+        showToast(`CSV ডাউনলোডের জন্য একটি তারিখ বাছাই করুন।`, `warning`);
+        return;
+      }
+      downloadSingleDayCsv(d);
+    }
+
+    function downloadSelectedMonthCsv() {
+      const el = document.getElementById(`report-month`);
+      const ym = el ? el.value : getCurrentMonthIso();
+      downloadMonthCsvByKey(ym);
+    }
+
+    function downloadPickedMonthCsv() {
+      const el = document.getElementById(`csv-month-pick`);
+      const ym = el ? el.value : ``;
+      if (!ym) {
+        showToast(`CSV ডাউনলোডের জন্য একটি মাস বাছাই করুন।`, `warning`);
+        return;
+      }
+      downloadMonthCsvByKey(ym);
+    }
+
+    function downloadMonthCsvByKey(ym) {
+      const dates = Object.keys(appState.dailyRecords).filter(function (d) {
+        return d.slice(0, 7) === ym;
+      }).sort();
+      if (dates.length === 0) {
+        showToast(`${formatBanglaMonth(ym)} মাসে কোনো সংরক্ষিত হিসাব নেই।`, `warning`);
+        return;
+      }
+      triggerDownload(buildCsvFromDates(dates), `text/csv`, `kapor-hisab-${ym}.csv`);
+    }
+
+    function downloadJsonBackup() {
+      const payload = JSON.stringify({
+        exportedAt: new Date().toISOString(),
+        app: `kapor-hisabkhata`,
+        version: 1,
+        settings: appState.settings,
+        products: appState.products,
+        dailyRecords: appState.dailyRecords
+      }, null, 2);
+      triggerDownload(payload, `text/plain`, `kapor-hisabkhata-backup-${getTodayIso()}.json`);
+    }
+
+    function restoreFromJsonFile() {
+      const fileEl = document.getElementById(`restore-json-file`);
+      const modeEl = document.getElementById(`restore-mode`);
+      if (!fileEl || !fileEl.files || !fileEl.files[0]) {
+        showToast(`অনুগ্রহ করে আগে একটি JSON ব্যাকআপ ফাইল নির্বাচন করুন।`, `warning`);
+        return;
+      }
+      const mode = modeEl ? modeEl.value : `replace`;
+      const file = fileEl.files[0];
+      const reader = new FileReader();
+      reader.onload = async function (ev) {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || `{}`));
+          if (!parsed || typeof parsed !== `object` || (!parsed.dailyRecords && !parsed.products)) {
+            showToast(`ফাইলটি সঠিক হিসাবখাতা JSON ব্যাকআপ নয়।`, `error`);
+            return;
+          }
+
+          if (mode === `replace`) {
+            if (parsed.settings && typeof parsed.settings === `object`) {
+              appState.settings = Object.assign({}, appState.settings, parsed.settings);
+            }
+            appState.products = Array.isArray(parsed.products) ? parsed.products : [];
+            appState.dailyRecords = (parsed.dailyRecords && typeof parsed.dailyRecords === `object`) ? parsed.dailyRecords : {};
+          } else {
+            if (Array.isArray(parsed.products)) {
+              const existingIds = new Set(appState.products.map(function (p) { return p.id; }));
+              parsed.products.forEach(function (p) {
+                if (p && p.name && !existingIds.has(p.id)) {
+                  appState.products.push(p);
+                }
+              });
+            }
+            if (parsed.dailyRecords && typeof parsed.dailyRecords === `object`) {
+              Object.keys(parsed.dailyRecords).forEach(function (d) {
+                appState.dailyRecords[d] = parsed.dailyRecords[d];
+              });
+            }
+          }
+
+          appState.draft = null;
+          await persistState(`ব্যাকআপ রিস্টোর হয়েছে`);
+          refreshAllViews();
+          fileEl.value = ``;
+          showToast(`ব্যাকআপ সফলভাবে রিস্টোর করা হয়েছে।`);
+        } catch (err) {
+          showToast(`JSON ফাইলটি পড়া যায়নি। সঠিক ব্যাকআপ ফাইল দিন।`, `error`);
+        }
+      };
+      reader.readAsText(file, `UTF-8`);
+    }
+
+    /* ==================== সেটিংস ও রিসেট ==================== */
+    function populateSettingsForm() {
+      const s = appState.settings;
+      const setVal = function (id, val) {
+        const el = document.getElementById(id);
+        if (el) el.value = val;
+      };
+      setVal(`set-shop-name`, s.shopName || ``);
+      setVal(`set-shop-sub`, s.shopSub || ``);
+      setVal(`set-owner-name`, s.ownerName || ``);
+      setVal(`set-phone`, s.phone || ``);
+      setVal(`set-address`, s.address || ``);
+      setVal(`set-bangla-digits`, s.banglaDigits ? `true` : `false`);
+      renderSettingsCategoryChips();
+    }
+
+    function renderSettingsCategoryChips() {
+      const container = document.getElementById(`settings-category-chips`);
+      if (!container) return;
+      const cats = appState.settings.categories || [];
+      container.innerHTML = cats.map(function (c, idx) {
+        return `
+          <span class="cat-chip">
+            <span>${escapeHtml(c)}</span>
+            <button type="button" title="সরান" onclick="removeCategoryFromSettings(${idx})">×</button>
+          </span>
+        `;
+      }).join(``);
+    }
+
+    function addCategoryFromSettings() {
+      const input = document.getElementById(`set-new-category`);
+      if (!input) return;
+      const val = input.value.trim();
+      if (!val) return;
+      if (!appState.settings.categories.includes(val)) {
+        appState.settings.categories.push(val);
+        input.value = ``;
+        renderSettingsCategoryChips();
+        refreshCategorySelects();
+        persistState(`ক্যাটাগরি সংরক্ষিত`);
+        showToast(`"${val}" ক্যাটাগরি যোগ করা হয়েছে।`);
+      } else {
+        showToast(`এই ক্যাটাগরিটি আগে থেকেই আছে।`, `warning`);
+      }
+    }
+
+    function removeCategoryFromSettings(idx) {
+      if (appState.settings.categories.length <= 1) {
+        showToast(`অন্তত একটি ক্যাটাগরি থাকতে হবে।`, `warning`);
+        return;
+      }
+      appState.settings.categories.splice(idx, 1);
+      renderSettingsCategoryChips();
+      refreshCategorySelects();
+      persistState(`ক্যাটাগরি আপডেট`);
+    }
+
+    async function saveShopSettings() {
+      const getVal = function (id) {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : ``;
+      };
+      appState.settings.shopName = getVal(`set-shop-name`) || `কাপড়ের দোকানের হিসাবখাতা`;
+      appState.settings.shopSub = getVal(`set-shop-sub`);
+      appState.settings.ownerName = getVal(`set-owner-name`);
+      appState.settings.phone = getVal(`set-phone`);
+      appState.settings.address = getVal(`set-address`);
+      const bnEl = document.getElementById(`set-bangla-digits`);
+      appState.settings.banglaDigits = bnEl ? bnEl.value === `true` : true;
+
+      await persistState(`সেটিংস সংরক্ষিত`);
+      refreshAllViews();
+      showToast(`দোকানের তথ্য ও সেটিংস সংরক্ষণ করা হয়েছে।`);
+    }
+
+    async function resetAllAppData(btnEl) {
+      if (btnEl && btnEl.dataset.armed !== `true`) {
+        btnEl.dataset.armed = `true`;
+        btnEl.classList.add(`is-armed`);
+        btnEl.textContent = `নিশ্চিত করতে আবার ক্লিক করুন (সব মুছবে)`;
+        setTimeout(function () {
+          if (btnEl && btnEl.dataset.armed === `true`) {
+            btnEl.dataset.armed = `false`;
+            btnEl.classList.remove(`is-armed`);
+            btnEl.textContent = `সব ডেটা রিসেট করুন`;
+          }
+        }, 4500);
+        return;
+      }
+      btnEl.dataset.armed = `false`;
+      btnEl.classList.remove(`is-armed`);
+      btnEl.textContent = `সব ডেটা রিসেট করুন`;
+
+      appState = {
+        version: 1,
+        settings: {
+          shopName: `কাপড়ের দোকানের হিসাবখাতা`,
+          shopSub: `দৈনিক বিক্রি, খরচ, বাকি আদায় ও লাভ-ক্ষতির পূর্ণাঙ্গ হিসাব`,
+          ownerName: ``,
+          phone: ``,
+          address: ``,
+          banglaDigits: true,
+          categories: DEFAULT_CATEGORIES.slice()
+        },
+        products: [],
+        dailyRecords: {},
+        draft: null
+      };
+      currentForm = {
+        date: getTodayIso(),
+        openingCash: ``,
+        prevDueCollected: ``,
+        note: ``,
+        sales: [createEmptySaleRow()],
+        expenses: [createEmptyExpenseRow()]
+      };
+
+      await persistState(`সব ডেটা রিসেট হয়েছে`);
+      refreshAllViews();
+      showToast(`সব তথ্য রিসেট করে নতুনভাবে শুরু করা হয়েছে।`);
+    }
+
+    function refreshAllViews() {
+      renderHeaderMeta();
+      refreshCategorySelects();
+      populateDailyFormInputs();
+      renderHistoryList();
+      renderProductList();
+      refreshMonthDropdowns();
+      renderMonthlyReport();
+      populateSettingsForm();
+    }
+
+    /* ==================== অ্যাপ শুরু (Initialization) ==================== */
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.settings && typeof saved.settings === `object`) {
+              appState.settings = Object.assign({}, appState.settings, saved.settings);
+              if (!Array.isArray(appState.settings.categories) || appState.settings.categories.length === 0) {
+                appState.settings.categories = DEFAULT_CATEGORIES.slice();
+              }
+            }
+            if (Array.isArray(saved.products)) appState.products = saved.products;
+            if (saved.dailyRecords && typeof saved.dailyRecords === `object`) appState.dailyRecords = saved.dailyRecords;
+            if (saved.draft && typeof saved.draft === `object`) {
+              currentForm = Object.assign({}, currentForm, saved.draft);
+            }
+          }
+        }
+      } catch (err) {
+        // Fallback to clean initial state
+      }
+
+      const repMonth = document.getElementById(`report-month`);
+      const csvMonth = document.getElementById(`csv-month-pick`);
+      const csvDay = document.getElementById(`csv-day-pick`);
+      if (repMonth && !repMonth.value) repMonth.value = getCurrentMonthIso();
+      if (csvMonth && !csvMonth.value) csvMonth.value = getCurrentMonthIso();
+      if (csvDay && !csvDay.value) csvDay.value = getTodayIso();
+
+      refreshAllViews();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
